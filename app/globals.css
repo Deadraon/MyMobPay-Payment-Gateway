@@ -2765,9 +2765,9 @@ html.dark .workspace-license-pod {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: 8px 11px;
+  padding: 8.5px 11px;
   border-radius: 11px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--theme-text-muted);
   transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);

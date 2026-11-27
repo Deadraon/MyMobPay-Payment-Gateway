@@ -1379,18 +1379,18 @@ export default function PaymentLinksRedesign({
           ══════════════════════════════════════════════════════════ */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2">
         <div>
-          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] mb-2.5">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] mb-2.5">
             <span>Payment Links</span>
             <span>/</span>
             <span className="text-[var(--accent-link,#0F2BFF)] font-bold">Direct Rails</span>
-            <span className="px-2.5 py-0.5 rounded-full bg-[#10B981]/15 text-[#059669] dark:text-[#34D399] text-[10px] font-bold">
+            <span className="px-2.5 py-0.5 rounded-full bg-[#10B981]/15 text-[#059669] dark:text-[#34D399] text-[11px] font-bold">
               Direct to Bank &bull; T+0
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl lg:text-[32px] font-bold tracking-[0.025em] text-[var(--theme-text-primary)] uppercase leading-snug">
             PAYMENT LINKS &amp; QR CHECKOUT
           </h1>
-          <p className="text-[13px] sm:text-[13.5px] text-[var(--theme-text-muted)] mt-2 leading-relaxed">
+          <p className="text-sm sm:text-[15px] text-[var(--theme-text-muted)] mt-2 leading-relaxed">
             Create, manage, and track instant payment links &amp; counter standees with direct bank settlement.
           </p>
         </div>
@@ -1443,7 +1443,7 @@ export default function PaymentLinksRedesign({
         {/* Card 1: Total Collected */}
         <div className="bento-card bento-card-interactive stagger-1 p-3.5 sm:p-5 group">
           <div className="flex items-center justify-between gap-1">
-            <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
+            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
               Total Collected
             </span>
             <span className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-[#0F2BFF]/10 text-[#0F2BFF] dark:text-[#60A5FA] flex items-center justify-center group-hover:scale-110 transition-transform shrink-0">
@@ -1453,8 +1453,8 @@ export default function PaymentLinksRedesign({
           <div className="text-[22px] sm:text-[30px] lg:text-[34px] font-bold tracking-tight leading-none text-[var(--theme-text-primary)] my-2 sm:my-3 truncate tabular-nums">
             ₹{metrics.totalCollected.toLocaleString('en-IN', { minimumFractionDigits: 0 })}
           </div>
-          <div className="flex items-center justify-between text-[10px] sm:text-[11px] min-w-0">
-            <span className="text-[10.5px] font-medium text-[var(--theme-text-muted)] truncate">
+          <div className="flex items-center justify-between text-[11px] sm:text-xs min-w-0">
+            <span className="text-[11.5px] font-medium text-[var(--theme-text-muted)] truncate">
               {metrics.totalCount > 0 ? `Across ${metrics.totalCount} paid link${metrics.totalCount !== 1 ? 's' : ''}` : 'No payments yet'}
             </span>
           </div>
@@ -1463,7 +1463,7 @@ export default function PaymentLinksRedesign({
         {/* Card 2: Active Links */}
         <div className="bento-card bento-card-interactive stagger-2 p-3.5 sm:p-5 group">
           <div className="flex items-center justify-between gap-1">
-            <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
+            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
               Active Links
             </span>
             <span className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center group-hover:scale-110 transition-transform shrink-0">
@@ -1473,8 +1473,8 @@ export default function PaymentLinksRedesign({
           <div className="text-[22px] sm:text-[30px] lg:text-[34px] font-bold tracking-tight leading-none text-[var(--theme-text-primary)] my-2 sm:my-3 truncate tabular-nums">
             {metrics.activeLinks}
           </div>
-          <div className="flex items-center justify-between text-[10px] sm:text-[11px] min-w-0">
-            <span className="text-[10.5px] font-medium text-[var(--theme-text-muted)] truncate">
+          <div className="flex items-center justify-between text-[11px] sm:text-xs min-w-0">
+            <span className="text-[11.5px] font-medium text-[var(--theme-text-muted)] truncate">
               Awaiting payment
             </span>
           </div>
@@ -1483,7 +1483,7 @@ export default function PaymentLinksRedesign({
         {/* Card 3: Paid Links */}
         <div className="bento-card bento-card-interactive stagger-3 p-3.5 sm:p-5 group">
           <div className="flex items-center justify-between gap-1">
-            <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
+            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
               Paid Links
             </span>
             <span className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-[#10B981]/15 text-[#10B981] flex items-center justify-center group-hover:scale-110 transition-transform shrink-0">
@@ -1493,7 +1493,7 @@ export default function PaymentLinksRedesign({
           <div className="text-[22px] sm:text-[30px] lg:text-[34px] font-bold tracking-tight leading-none text-[var(--theme-text-primary)] my-2 sm:my-3 truncate tabular-nums">
             {metrics.paidLinks}
           </div>
-          <div className="flex items-center justify-between text-[10px] sm:text-[11px] min-w-0">
+          <div className="flex items-center justify-between text-[11px] sm:text-xs min-w-0">
             <span className="font-bold text-[#059669] dark:text-[#34D399]">
               {metrics.conversionRate}% Conversion
             </span>
@@ -1503,7 +1503,7 @@ export default function PaymentLinksRedesign({
         {/* Card 4: Average Ticket */}
         <div className="bento-card bento-card-interactive stagger-4 p-3.5 sm:p-5 group">
           <div className="flex items-center justify-between gap-1">
-            <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
+            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
               Average Ticket
             </span>
             <span className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center group-hover:scale-110 transition-transform shrink-0">
@@ -1513,8 +1513,8 @@ export default function PaymentLinksRedesign({
           <div className="text-[22px] sm:text-[30px] lg:text-[34px] font-bold tracking-tight leading-none text-[var(--theme-text-primary)] my-2 sm:my-3 truncate tabular-nums">
             {metrics.avgTicket > 0 ? `₹${metrics.avgTicket.toLocaleString('en-IN')}` : '—'}
           </div>
-          <div className="mt-2 sm:mt-2.5 flex items-center justify-between text-[10px] sm:text-[11px] min-w-0">
-            <span className="text-[10.5px] font-medium text-[var(--theme-text-muted)] truncate">
+          <div className="mt-2 sm:mt-2.5 flex items-center justify-between text-[11px] sm:text-xs min-w-0">
+            <span className="text-[11.5px] font-medium text-[var(--theme-text-muted)] truncate">
               {metrics.paidLinks > 0 ? 'Per payment' : 'No paid links yet'}
             </span>
           </div>

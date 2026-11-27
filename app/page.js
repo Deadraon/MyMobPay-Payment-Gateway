@@ -270,10 +270,10 @@ footer {
     }
 
     .nav-pill-item {
-      font-size: 12.5px;
+      font-size: 13.5px;
       font-weight: 600;
       color: var(--text-secondary);
-      padding: 6px 12px;
+      padding: 6px 13px;
       border-radius: 9999px;
       white-space: nowrap;
       transition: all 0.18s ease;
@@ -1284,14 +1284,14 @@ export default function HomePage() {
           onToggle={toggleTheme}
         />
 
-        <Link href="/login" className="text-[13px] font-bold theme-link hover:underline px-2 py-1">Log in</Link>
+        <Link href="/login" className="text-[13.5px] font-bold theme-link hover:underline px-2 py-1">Log in</Link>
 
-        <Link href="/login?mode=signup" className="btn-editorial bg-[#0F2BFF] hover:bg-[#081EC4] text-white text-[12.5px] font-bold px-4 py-2 rounded-full">Get started</Link>
+        <Link href="/login?mode=signup" className="btn-editorial bg-[#0F2BFF] hover:bg-[#081EC4] text-white text-[13px] font-bold px-4 py-2 rounded-full">Get started</Link>
       </div>
 
       {/* Mobile Right Controls */}
       <div className="flex md:hidden items-center gap-2">
-        <Link href="/login?mode=signup" className="bg-[#0F2BFF] text-white text-[11.5px] font-bold px-3 py-1.5 rounded-full">Start free</Link>
+        <Link href="/login?mode=signup" className="bg-[#0F2BFF] text-white text-[12px] font-bold px-3 py-1.5 rounded-full">Start free</Link>
         <button
           type="button"
           onClick={toggleMobileNav}
@@ -1307,7 +1307,7 @@ export default function HomePage() {
 
     {/* Mobile Navigation Drawer */}
     <div id="mobile-nav" className="hidden md:hidden theme-bg-elevated border-b theme-border px-4 py-4 space-y-4">
-      <div className="grid grid-cols-2 gap-2 text-xs font-bold">
+      <div className="grid grid-cols-2 gap-2 text-[13px] font-bold">
         <a href="#own-your-money" onClick={toggleMobileNav} className="p-2.5 rounded-lg theme-bg-well border theme-border theme-text-primary">Product</a>
         <a href="#fees-drag" onClick={toggleMobileNav} className="p-2.5 rounded-lg theme-bg-well border theme-border theme-text-primary">0% Fee Model</a>
         <Link href="/pricing" onClick={toggleMobileNav} className="p-2.5 rounded-lg theme-bg-well border theme-border theme-text-primary">Pricing Plans</Link>
@@ -1317,7 +1317,7 @@ export default function HomePage() {
       </div>
 
       <div className="flex items-center justify-between pt-2 border-t theme-border">
-        <span className="font-mono text-[10px] font-bold uppercase tracking-wider theme-text-muted">Appearance</span>
+        <span className="font-mono text-[11px] font-bold uppercase tracking-wider theme-text-muted">Appearance</span>
         <ThemeToggleButton
           theme={theme}
           onToggle={toggleTheme}
@@ -1325,8 +1325,8 @@ export default function HomePage() {
       </div>
 
       <div className="grid grid-cols-2 gap-2.5 pt-1">
-        <Link href="/login" onClick={toggleMobileNav} className="py-2.5 rounded-lg border border-[#0F2BFF] theme-link text-xs font-bold text-center block">Log in</Link>
-        <Link href="/login?mode=signup" onClick={toggleMobileNav} className="py-2.5 rounded-lg bg-[#0F2BFF] text-white text-xs font-bold text-center block">Get started free</Link>
+        <Link href="/login" onClick={toggleMobileNav} className="py-2.5 rounded-lg border border-[#0F2BFF] theme-link text-[13px] font-bold text-center block">Log in</Link>
+        <Link href="/login?mode=signup" onClick={toggleMobileNav} className="py-2.5 rounded-lg bg-[#0F2BFF] text-white text-[13px] font-bold text-center block">Get started free</Link>
       </div>
     </div>
   </header>
@@ -1349,7 +1349,7 @@ export default function HomePage() {
           <div className="md:col-span-6 lg:col-span-7 text-left">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full theme-bg-elevated border theme-border shadow-2xs mb-5">
               <span className="w-2 h-2 rounded-full bg-[#10B981]"></span>
-              <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] theme-text-primary">
+              <span className="font-mono text-[11.5px] font-bold uppercase tracking-[0.12em] theme-text-primary">
                 DIRECT-TO-BANK UPI & IMPS • 0% COMMISSION
               </span>
             </div>
@@ -1369,17 +1369,17 @@ export default function HomePage() {
             </h1>
 
             {/* Single Concise Subcopy Paragraph */}
-            <p className="mt-5 max-w-[460px] text-[15px] sm:text-[16px] theme-text-secondary leading-relaxed font-normal">
+            <p className="mt-5 max-w-[475px] text-[15.5px] sm:text-[17px] theme-text-secondary leading-relaxed font-normal">
               Payment infrastructure without the complexity. Collect via UPI & IMPS directly into your merchant bank account with <strong className="font-bold theme-text-primary">0% transaction commission</strong> under flat subscription plans.
             </p>
 
             {/* Primary & Secondary CTA Buttons */}
             <div className="mt-7 flex flex-wrap items-center gap-3.5">
-              <Link href="/login?mode=signup" className="btn-editorial bg-[#0F2BFF] hover:bg-[#081EC4] text-white text-[13.5px] font-bold px-6 py-3.5 rounded-lg inline-flex items-center gap-2"><span>Get started free</span><svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></Link>
+              <Link href="/login?mode=signup" className="btn-editorial bg-[#0F2BFF] hover:bg-[#081EC4] text-white text-[14px] font-bold px-6 py-3.5 rounded-lg inline-flex items-center gap-2"><span>Get started free</span><svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></Link>
 
               <a
                 href="#own-your-money"
-                className="btn-editorial theme-bg-elevated border theme-border theme-text-primary text-[13.5px] font-bold px-5 py-3.5 rounded-lg inline-flex items-center gap-2"
+                className="btn-editorial theme-bg-elevated border theme-border theme-text-primary text-[14px] font-bold px-5 py-3.5 rounded-lg inline-flex items-center gap-2"
               >
                 <span>Explore product</span>
               </a>
@@ -1404,19 +1404,19 @@ export default function HomePage() {
                   <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                 </span>
                 <div className="text-left leading-tight">
-                  <div className="text-[11px] font-extrabold theme-text-primary">T+0 Direct Bank</div>
-                  <div className="font-mono text-[9.5px] theme-text-muted">Zero nodal holding</div>
+                  <div className="text-[12px] font-extrabold theme-text-primary">T+0 Direct Bank</div>
+                  <div className="font-mono text-[10.5px] theme-text-muted">Zero nodal holding</div>
                 </div>
               </div>
 
               {/* Floating Badge 2 (Right of Hero Phone - Repositioned below chat bubbles so it never clips text) */}
               <div className="float-badge-2 hidden sm:flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl theme-bg-elevated border theme-border shadow-lg absolute -right-14 sm:-right-20 lg:-right-24 top-[380px] z-20">
-                <span className="w-7 h-7 rounded-full bg-[#0F2BFF]/12 text-[#0F2BFF] dark:text-[#60A5FA] font-mono text-[10px] font-extrabold flex items-center justify-center shrink-0">
+                <span className="w-7 h-7 rounded-full bg-[#0F2BFF]/12 text-[#0F2BFF] dark:text-[#60A5FA] font-mono text-[11px] font-extrabold flex items-center justify-center shrink-0">
                   0%
                 </span>
                 <div className="text-left leading-tight">
-                  <div className="text-[11px] font-extrabold theme-text-primary">₹0.00 Commission</div>
-                  <div className="font-mono text-[9.5px] theme-text-muted">100% revenue kept</div>
+                  <div className="text-[12px] font-extrabold theme-text-primary">₹0.00 Commission</div>
+                  <div className="font-mono text-[10.5px] theme-text-muted">100% revenue kept</div>
                 </div>
               </div>
 
@@ -1545,7 +1545,7 @@ export default function HomePage() {
     {/* B2. SIMPLE CLEAN RUNNING TEXT RAIL (MARQUEE TICKER)                 */}
     {/* =================================================================== */}
     <div className="theme-bg-elevated border-y theme-border py-3 overflow-hidden select-none transition-colors">
-      <div className="marquee-track items-center gap-10 px-4 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] theme-text-muted">
+      <div className="marquee-track items-center gap-10 px-4 font-mono text-[11.5px] font-semibold uppercase tracking-[0.14em] theme-text-muted">
         <span className="inline-flex items-center gap-2.5">
           <span className="w-2 h-2 rounded-full bg-[#10B981]"></span>
           <span>0% TRANSACTION COMMISSION</span>
@@ -1709,21 +1709,21 @@ export default function HomePage() {
 
           {/* Right Column: Editorial Block */}
           <div className="md:col-span-6 flex justify-center md:justify-start">
-            <div className="max-w-[390px]">
-              <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] theme-link">
+            <div className="max-w-[410px]">
+              <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] theme-link">
                 ZERO COMMISSION MODEL
               </div>
               <h2 className="headline-anton text-[40px] sm:text-[48px] mt-1.5">
                 OWN YOUR{' '}<br />
                 MONEY
               </h2>
-              <p className="mt-3.5 text-[14.5px] theme-text-secondary leading-[1.65]">
+              <p className="mt-3.5 text-[15.5px] sm:text-[16px] theme-text-secondary leading-[1.65]">
                 Take full control of your merchant cash flow. Under MyMobPay&apos;s flat subscription model, your UPI and IMPS collections settle with 0% transaction commission deducted.
               </p>
               <button
                 type="button"
                 onClick={cycleWalletScenario}
-                className="mt-5 hidden md:inline-flex items-center gap-2 text-[13px] font-bold theme-link hover:underline"
+                className="mt-5 hidden md:inline-flex items-center gap-2 text-[13.5px] font-bold theme-link hover:underline"
               >
                 <span>Cycle volume example on phone</span>
                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
@@ -1744,21 +1744,21 @@ export default function HomePage() {
 
           {/* Left Column: Editorial Block */}
           <div className="md:col-span-6 flex justify-center md:justify-end order-2 md:order-1">
-            <div className="max-w-[390px]">
-              <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] theme-link">
+            <div className="max-w-[410px]">
+              <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] theme-link">
                 SUBSCRIPTION INFRASTRUCTURE
               </div>
               <h2 className="headline-anton text-[40px] sm:text-[48px] mt-1.5">
                 PAYING 2% FEES{' '}<br />
                 IS A DRAG
               </h2>
-              <p className="mt-3.5 text-[14.5px] theme-text-secondary leading-[1.65]">
+              <p className="mt-3.5 text-[15.5px] sm:text-[16px] theme-text-secondary leading-[1.65]">
                 Percentage-based gateways tax your revenue on every single checkout. Switch to a flat subscription, accept UPI and IMPS payments, and keep 100% of every transaction.
               </p>
               <button
                 type="button"
                 onClick={pulseYumCards}
-                className="mt-5 hidden md:inline-flex items-center gap-2 text-[13px] font-bold theme-link hover:underline"
+                className="mt-5 hidden md:inline-flex items-center gap-2 text-[13.5px] font-bold theme-link hover:underline"
               >
                 <span>Inspect payment rail cards</span>
                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
@@ -1985,21 +1985,21 @@ export default function HomePage() {
 
           {/* Right Column: Editorial Block */}
           <div className="md:col-span-6 flex justify-center md:justify-start">
-            <div className="max-w-[390px]">
-              <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] theme-link">
+            <div className="max-w-[410px]">
+              <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] theme-link">
                 INSTANT TELEMETRY
               </div>
               <h2 className="headline-anton text-[40px] sm:text-[48px] mt-1.5">
                 GET YOU A GATEWAY{' '}<br />
                 THAT SETTLES FAST
               </h2>
-              <p className="mt-3.5 text-[14.5px] theme-text-secondary leading-[1.65]">
+              <p className="mt-3.5 text-[15.5px] sm:text-[16px] theme-text-secondary leading-[1.65]">
                 Monitor real-time UPI and IMPS collections from a unified merchant dashboard with instant signed webhook notifications.
               </p>
               <button
                 type="button"
                 onClick={fireFlameWebhook}
-                className="mt-5 hidden md:inline-flex items-center gap-2 text-[13px] font-bold theme-link hover:underline"
+                className="mt-5 hidden md:inline-flex items-center gap-2 text-[13.5px] font-bold theme-link hover:underline"
               >
                 <span>Trigger a live test webhook</span>
                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
@@ -2017,14 +2017,14 @@ export default function HomePage() {
     <section id="gateway-comparison" className="theme-bg-primary py-12 sm:py-28 border-b theme-border transition-colors">
       <div className="max-w-[1080px] mx-auto px-5 sm:px-8">
         <div className="text-center max-w-[640px] mx-auto">
-          <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] theme-link">
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] theme-link">
             0% COMMISSION MATHEMATICS
           </div>
           <h2 className="headline-anton text-[38px] sm:text-[50px] mt-2">
             MYMOBPAY VS. 2%{' '}<br />
             GATEWAYS
           </h2>
-          <p className="mt-3 text-[14.5px] sm:text-[15.5px] theme-text-secondary leading-relaxed">
+          <p className="mt-3 text-[15px] sm:text-[16px] theme-text-secondary leading-relaxed">
             Drag the monthly volume slider to compare a standard 2% transaction fee against MyMobPay&apos;s 0% commission subscription model.
           </p>
         </div>
@@ -2035,7 +2035,7 @@ export default function HomePage() {
             <div>
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b theme-border">
                 <div>
-                  <div className="font-mono text-[10px] font-bold uppercase tracking-wider theme-text-muted">
+                  <div className="font-mono text-[11px] font-bold uppercase tracking-wider theme-text-muted">
                     MONTHLY MERCHANT VOLUME
                   </div>
                   <div id="comp-vol-display" className="tabular-nums-stat text-4xl sm:text-5xl theme-text-primary mt-1">
@@ -2043,7 +2043,7 @@ export default function HomePage() {
                   </div>
                 </div>
                 <div className="sm:text-right">
-                  <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#10B981]">
+                  <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#10B981]">
                     ANNUAL SAVINGS KEPT
                   </div>
                   <div id="comp-annual-saved" className="tabular-nums-stat text-3xl sm:text-4xl text-[#10B981] mt-1">
@@ -2066,7 +2066,7 @@ export default function HomePage() {
                   aria-label="Monthly Payment Volume"
                   style={{ background: 'linear-gradient(to right, #0F2BFF 0%, #0F2BFF 9.09%, #DCE0F4 9.09%, #DCE0F4 100%)' }}
                 />
-                <div className="relative mt-2.5 h-4 font-mono text-[10.5px] theme-text-muted select-none">
+                <div className="relative mt-2.5 h-4 font-mono text-[11px] theme-text-muted select-none">
                   <span className="absolute left-0">₹50K/mo</span>
                   <span className="absolute left-[19.2%] -translate-x-1/2">₹10L/mo</span>
                   <span className="absolute left-[49.5%] -translate-x-1/2">₹25L/mo</span>
@@ -2077,13 +2077,13 @@ export default function HomePage() {
               {/* 2 Side-by-Side Comparison Boxes */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="rounded-xl p-4 theme-bg-well border theme-border">
-                  <div className="font-mono text-[10px] font-bold uppercase text-[#DC2626]">
+                  <div className="font-mono text-[11px] font-bold uppercase text-[#DC2626]">
                     2% GATEWAY FEE CUT
                   </div>
                   <div id="comp-legacy-loss" className="tabular-nums-stat text-3xl text-[#DC2626] mt-1.5">
                     -₹10,000 / MO
                   </div>
-                  <div className="mt-3 pt-2.5 border-t theme-border flex items-center justify-between text-xs font-semibold">
+                  <div className="mt-3 pt-2.5 border-t theme-border flex items-center justify-between text-[13px] font-semibold">
                     <span className="theme-text-muted">Net Settled:</span>
                     <span id="comp-legacy-net" className="font-mono theme-text-primary">₹4,90,000</span>
                   </div>
@@ -2092,14 +2092,14 @@ export default function HomePage() {
                 <div className="rounded-xl p-4 theme-bg-well border-2 border-[#0F2BFF]">
                   <div className="flex items-center gap-1.5">
                     <MyMobPayLogoMark className="w-4 h-4 object-contain" id="badge-4" />
-                    <span className="font-mono text-[10px] font-bold uppercase theme-link">
+                    <span className="font-mono text-[11px] font-bold uppercase theme-link">
                       MYMOBPAY (0% COMMISSION)
                     </span>
                   </div>
                   <div className="tabular-nums-stat text-3xl text-[#10B981] mt-1.5">
                     ₹0 / MO FEE
                   </div>
-                  <div className="mt-3 pt-2.5 border-t theme-border flex items-center justify-between text-xs font-semibold">
+                  <div className="mt-3 pt-2.5 border-t theme-border flex items-center justify-between text-[13px] font-semibold">
                     <span className="theme-text-muted">Net Settled:</span>
                     <span id="comp-mymob-net" className="font-mono text-[#10B981]">₹5,00,000 (100%)</span>
                   </div>
@@ -2109,7 +2109,7 @@ export default function HomePage() {
 
             {/* Flat Solid Bar Comparison */}
             <div className="mt-6 pt-5 border-t theme-border space-y-2">
-              <div className="flex items-center justify-between text-xs font-bold">
+              <div className="flex items-center justify-between text-[13px] font-bold">
                 <span className="theme-text-primary">MyMobPay Net Payout (100% Kept)</span>
                 <span id="bar-label-legacy" className="font-mono text-[#10B981]">+₹10,000/mo kept</span>
               </div>
@@ -2122,7 +2122,7 @@ export default function HomePage() {
           {/* Right 5 Cols: Clean Factual Platform Summary */}
           <div className="lg:col-span-5 rounded-2xl theme-bg-elevated border theme-border theme-card-shadow p-6 sm:p-8 flex flex-col justify-between">
             <div>
-              <div className="font-mono text-[10px] font-bold uppercase tracking-wider theme-link">
+              <div className="font-mono text-[11px] font-bold uppercase tracking-wider theme-link">
                 PLATFORM OVERVIEW
               </div>
               <h3 className="headline-anton text-3xl mt-1">
@@ -2130,110 +2130,110 @@ export default function HomePage() {
                 COMMISSION
               </h3>
 
-              <div className="mt-5 divide-y theme-border text-[13px]">
+              <div className="mt-5 divide-y theme-border text-[14px]">
                 <div className="py-3.5 flex items-center justify-between gap-3">
                   <span className="font-semibold theme-text-secondary">Transaction Commission</span>
-                  <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-[#10B981]/15 text-[#10B981]">0% Fee</span>
+                  <span className="font-mono text-[13px] font-bold px-2.5 py-1 rounded-md bg-[#10B981]/15 text-[#10B981]">0% Fee</span>
                 </div>
 
                 <div className="py-3.5 flex items-center justify-between gap-3">
                   <span className="font-semibold theme-text-secondary">Billing Model</span>
-                  <span className="font-mono text-xs font-bold theme-text-primary">Flat Subscription</span>
+                  <span className="font-mono text-[13px] font-bold theme-text-primary">Flat Subscription</span>
                 </div>
 
                 <div className="py-3.5 flex items-center justify-between gap-3">
                   <span className="font-semibold theme-text-secondary">Active Payment Rails</span>
-                  <span className="font-mono text-xs font-bold theme-text-primary">UPI & IMPS</span>
+                  <span className="font-mono text-[13px] font-bold theme-text-primary">UPI & IMPS</span>
                 </div>
 
                 <div className="py-3.5 flex items-center justify-between gap-3">
                   <span className="font-semibold theme-text-secondary">Upcoming Rails</span>
-                  <span className="font-mono text-xs font-bold theme-link">Crypto (Roadmap)</span>
+                  <span className="font-mono text-[13px] font-bold theme-link">Crypto (Roadmap)</span>
                 </div>
 
                 <div className="py-3.5 flex items-center justify-between gap-3">
                   <span className="font-semibold theme-text-secondary">Developer Integration</span>
-                  <span className="font-mono text-xs font-bold theme-text-primary">REST API & Webhooks</span>
+                  <span className="font-mono text-[13px] font-bold theme-text-primary">REST API & Webhooks</span>
                 </div>
               </div>
             </div>
 
-            <Link href="/login?mode=signup" className="mt-6 w-full py-3 rounded-lg bg-[#0F2BFF] hover:bg-[#081EC4] text-white text-xs font-bold transition-colors text-center block">Get Started with 0% Commission</Link>
+            <Link href="/login?mode=signup" className="mt-6 w-full py-3 rounded-lg bg-[#0F2BFF] hover:bg-[#081EC4] text-white text-[13px] font-bold transition-colors text-center block">Get Started with 0% Commission</Link>
           </div>
         </div>
 
         {/* Restored "IMAGINE REVIEWING YOUR GATEWAY LIKE THIS" 5-Card Merchant Workflows Section */}
         <div className="mt-20 pt-16 border-t theme-border text-center">
-          <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] theme-text-muted">
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] theme-text-muted">
             MERCHANT WORKFLOWS (ILLUSTRATIVE)
           </div>
           <h3 className="headline-anton text-[34px] sm:text-[44px] mt-1.5">
             IMAGINE REVIEWING YOUR <br />
             GATEWAY LIKE THIS
           </h3>
-          <p className="mt-2.5 text-[13.5px] theme-text-secondary max-w-[460px] mx-auto">
+          <p className="mt-2.5 text-[15px] theme-text-secondary max-w-[490px] mx-auto">
             See how Indian SaaS builders and digital product merchants simplify payment operations with flat subscription pricing.
           </p>
 
           {/* 5-Card Horizontal Row (Swipeable Carousel on Mobile, Clean Grid on Desktop) */}
           <div className="mt-10 flex overflow-x-auto pb-4 -mx-5 px-5 sm:mx-0 sm:px-0 snap-x sm:grid sm:grid-cols-2 lg:grid-cols-5 gap-4 text-left no-scrollbar">
             <div className="w-[280px] shrink-0 snap-start sm:w-auto theme-bg-elevated rounded-xl p-5 border theme-border theme-card-shadow flex flex-col justify-between min-h-[168px]">
-              <p className="text-[11px] leading-[1.55] theme-text-secondary">
+              <p className="text-[12.5px] leading-[1.6] theme-text-secondary">
                 “Switched our SaaS checkout to flat subscription billing. Keeping 100% of every UPI payment changed our unit economics overnight.”
               </p>
               <div className="mt-4 pt-2.5 border-t theme-border flex items-center gap-1.5">
                 <span className="w-4 h-4 rounded-full bg-[#0EA5E9] text-white flex items-center justify-center">
                   <svg className="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg>
                 </span>
-                <span className="text-[10px] font-bold theme-text-muted">SaaS Subscription Flow</span>
+                <span className="text-[11px] font-bold theme-text-muted">SaaS Subscription Flow</span>
               </div>
             </div>
 
             <div className="w-[280px] shrink-0 snap-start sm:w-auto theme-bg-elevated rounded-xl p-5 border theme-border theme-card-shadow flex flex-col justify-between min-h-[168px]">
-              <p className="text-[11px] leading-[1.55] theme-text-secondary">
+              <p className="text-[12.5px] leading-[1.6] theme-text-secondary">
                 “Dynamic UPI QR and IMPS collection in one clean dashboard without paying 2% on high-ticket annual invoices.”
               </p>
               <div className="mt-4 pt-2.5 border-t theme-border flex items-center gap-1.5">
                 <span className="w-4 h-4 rounded-full bg-[#0EA5E9] text-white flex items-center justify-center">
                   <svg className="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg>
                 </span>
-                <span className="text-[10px] font-bold theme-text-muted">High-Ticket IMPS Flow</span>
+                <span className="text-[11px] font-bold theme-text-muted">High-Ticket IMPS Flow</span>
               </div>
             </div>
 
             <div className="w-[280px] shrink-0 snap-start sm:w-auto theme-bg-elevated rounded-xl p-5 border theme-border theme-card-shadow flex flex-col justify-between min-h-[168px]">
-              <p className="text-[11px] leading-[1.55] theme-text-secondary">
+              <p className="text-[12.5px] leading-[1.6] theme-text-secondary">
                 “Integration took a single afternoon. Create session, render QR or intent link, and verify the signed webhook.”
               </p>
               <div className="mt-4 pt-2.5 border-t theme-border flex items-center gap-1.5">
                 <span className="w-4 h-4 rounded-full bg-[#0EA5E9] text-white flex items-center justify-center">
                   <svg className="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg>
                 </span>
-                <span className="text-[10px] font-bold theme-text-muted">REST API Integration</span>
+                <span className="text-[11px] font-bold theme-text-muted">REST API Integration</span>
               </div>
             </div>
 
             <div className="w-[280px] shrink-0 snap-start sm:w-auto theme-bg-elevated rounded-xl p-5 border theme-border theme-card-shadow flex flex-col justify-between min-h-[168px]">
-              <p className="text-[11px] leading-[1.55] theme-text-secondary">
+              <p className="text-[12.5px] leading-[1.6] theme-text-secondary">
                 “Predictable monthly software cost instead of unpredictable percentage taxes every time we run a product launch.”
               </p>
               <div className="mt-4 pt-2.5 border-t theme-border flex items-center gap-1.5">
                 <span className="w-4 h-4 rounded-full bg-[#0EA5E9] text-white flex items-center justify-center">
                   <svg className="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg>
                 </span>
-                <span className="text-[10px] font-bold theme-text-muted">Digital Creator Launch</span>
+                <span className="text-[11px] font-bold theme-text-muted">Digital Creator Launch</span>
               </div>
             </div>
 
             <div className="w-[280px] shrink-0 snap-start sm:w-auto theme-bg-elevated rounded-xl p-5 border theme-border theme-card-shadow flex flex-col justify-between min-h-[168px] sm:col-span-2 lg:col-span-1">
-              <p className="text-[11px] leading-[1.55] theme-text-secondary">
+              <p className="text-[12.5px] leading-[1.6] theme-text-secondary">
                 “Clean transaction ledger with instant status tracking and planned crypto settlement on the roadmap.”
               </p>
               <div className="mt-4 pt-2.5 border-t theme-border flex items-center gap-1.5">
                 <span className="w-4 h-4 rounded-full bg-[#0EA5E9] text-white flex items-center justify-center">
                   <svg className="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg>
                 </span>
-                <span className="text-[10px] font-bold theme-text-muted">Unified Ledger View</span>
+                <span className="text-[11px] font-bold theme-text-muted">Unified Ledger View</span>
               </div>
             </div>
           </div>
@@ -2269,21 +2269,21 @@ export default function HomePage() {
     {/* =================================================================== */}
     <section id="pick-plan" className="theme-bg-secondary py-12 sm:py-28 border-b theme-border transition-colors">
       <div className="max-w-[1120px] mx-auto px-5 sm:px-8 text-center">
-        <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] theme-link">
+        <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] theme-link">
           SUBSCRIPTION-BASED PRICING
         </div>
         <h2 className="headline-anton text-[38px] sm:text-[50px] mt-2">
           KEEP 100% OF YOUR REVENUE. <br />
           PICK YOUR PLAN.
         </h2>
-        <p className="mt-2.5 text-[14px] sm:text-[15px] theme-text-secondary max-w-2xl mx-auto leading-relaxed">
+        <p className="mt-2.5 text-[15px] sm:text-[16px] theme-text-secondary max-w-2xl mx-auto leading-relaxed">
           Flat, predictable monthly software subscriptions with 0% gateway commission. Collect directly into your own merchant bank account via instant UPI &amp; IMPS.
         </p>
 
         <div className="mt-5 flex items-center justify-center gap-2">
           <Link
             href="/pricing"
-            className="inline-flex items-center gap-1.5 text-xs font-bold theme-link hover:underline bg-[#0F2BFF]/10 dark:bg-[#60A5FA]/10 px-4 py-2 rounded-full border border-[#0F2BFF]/20 transition-colors"
+            className="inline-flex items-center gap-1.5 text-[13px] font-bold theme-link hover:underline bg-[#0F2BFF]/10 dark:bg-[#60A5FA]/10 px-4 py-2 rounded-full border border-[#0F2BFF]/20 transition-colors"
           >
             <span>Compare all 4 plans (Free, ₹99, ₹299, ₹499)</span>
             <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
@@ -2298,15 +2298,15 @@ export default function HomePage() {
             className="cursor-pointer group relative w-full max-w-[330px] h-[330px] bg-[#D8FF66] rounded-xl overflow-hidden p-6 flex flex-col justify-between text-left shadow-xs hover:-translate-y-1.5 transition-transform"
           >
             <div>
-              <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#090A10]/70">
+              <div className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-[#090A10]/70">
                 STARTER SUBSCRIPTION • 0% COMMISSION
               </div>
-              <div className="mt-1 font-bold text-sm text-[#090A10]">
+              <div className="mt-1 font-bold text-[15px] text-[#090A10]">
                 Direct UPI QR & IMPS Links
               </div>
               <div className="mt-2 flex items-baseline gap-1">
                 <span className="font-mono text-[26px] font-extrabold text-[#090A10] leading-none">₹99</span>
-                <span className="text-[#090A10]/70 text-xs font-semibold">/month</span>
+                <span className="text-[#090A10]/70 text-[13px] font-semibold">/month</span>
               </div>
             </div>
 
@@ -2351,13 +2351,13 @@ export default function HomePage() {
 
               <div className="mt-2.5 flex items-baseline gap-1">
                 <span className="font-mono text-[22px] font-extrabold text-[#090A10] leading-none">₹299</span>
-                <span className="text-[#6E748C] text-xs font-semibold">/month</span>
+                <span className="text-[#6E748C] text-[13px] font-semibold">/month</span>
               </div>
-              <p className="mt-2 text-[11px] text-[#222533] leading-relaxed">
+              <p className="mt-2 text-[12px] text-[#222533] leading-relaxed">
                 Growth Plan — <strong>REST API &amp; webhooks</strong> with 0% commission direct settlements.
               </p>
 
-              <Link href="/login?mode=signup" className="mt-3 w-full py-2 rounded-lg bg-[#0F2BFF] hover:bg-[#081EC4] text-white text-[11px] font-bold text-center transition-colors block">Explore Growth Plan</Link>
+              <Link href="/login?mode=signup" className="mt-3 w-full py-2 rounded-lg bg-[#0F2BFF] hover:bg-[#081EC4] text-white text-[12px] font-bold text-center transition-colors block">Explore Growth Plan</Link>
             </div>
           </div>
 
@@ -2366,7 +2366,7 @@ export default function HomePage() {
             href="/login?mode=signup"
             className="cursor-pointer relative w-full max-w-[330px] h-[330px] bg-[#521828] rounded-xl overflow-hidden p-6 flex flex-col items-center justify-center text-center shadow-xs hover:-translate-y-1.5 transition-transform"
           >
-            <div className="font-mono text-[9.5px] uppercase tracking-widest text-white/75 mb-3">
+            <div className="font-mono text-[10.5px] uppercase tracking-widest text-white/75 mb-3">
               FLAGSHIP SUBSCRIPTION TIER
             </div>
 
@@ -2387,9 +2387,9 @@ export default function HomePage() {
 
             <div className="mt-4 flex items-baseline gap-1 justify-center">
               <span className="font-mono text-[24px] font-extrabold text-[#D8FF66] leading-none">₹499</span>
-              <span className="text-white/70 text-xs font-semibold">/month</span>
+              <span className="text-white/70 text-[13px] font-semibold">/month</span>
             </div>
-            <div className="mt-2 text-[11px] font-semibold text-white/85 underline">
+            <div className="mt-2 text-[12px] font-semibold text-white/85 underline">
               Unlimited Volume &bull; 24/7 VIP Support
             </div>
           </Link>
@@ -2403,13 +2403,13 @@ export default function HomePage() {
     <section id="clean-apis" className="theme-bg-primary py-12 sm:py-28 border-b theme-border transition-colors">
       <div className="max-w-[1060px] mx-auto px-5 sm:px-8">
         <div className="text-center max-w-[640px] mx-auto">
-          <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] theme-link">
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] theme-link">
             DEVELOPER EXPERIENCE
           </div>
           <h2 className="headline-anton text-[38px] sm:text-[50px] mt-2">
             CLEAN, MODERN REST APIS
           </h2>
-          <p className="mt-3 text-[14.5px] theme-text-secondary">
+          <p className="mt-3 text-[15px] sm:text-[16px] theme-text-secondary">
             Integrate MyMobPay with standard REST endpoints, JSON payloads, and signed webhooks.
           </p>
         </div>
@@ -2419,19 +2419,19 @@ export default function HomePage() {
           <div className="flex items-center justify-between pb-3 border-b theme-border">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span>
-              <span className="font-mono text-xs font-bold theme-text-primary">REST API & Webhooks</span>
+              <span className="font-mono text-[13px] font-bold theme-text-primary">REST API & Webhooks</span>
             </div>
-            <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-[#0F2BFF]/10 text-[#0F2BFF] dark:text-[#60A5FA]">v1 API</span>
+            <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-[#0F2BFF]/10 text-[#0F2BFF] dark:text-[#60A5FA]">v1 API</span>
           </div>
 
-          <div className="space-y-3 text-xs">
+          <div className="space-y-3 text-[13px]">
             <div className="flex items-start gap-2.5">
               <span className="w-6 h-6 rounded-lg bg-[#0F2BFF]/10 text-[#0F2BFF] dark:text-[#60A5FA] flex items-center justify-center shrink-0 mt-0.5">
                 <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
               </span>
               <div>
                 <strong className="block font-bold theme-text-primary">5-Minute Integration</strong>
-                <span className="text-[11.5px] theme-text-secondary leading-relaxed">Standard JSON payload to initiate UPI QR or intent payments.</span>
+                <span className="text-[12.5px] theme-text-secondary leading-relaxed">Standard JSON payload to initiate UPI QR or intent payments.</span>
               </div>
             </div>
 
@@ -2441,7 +2441,7 @@ export default function HomePage() {
               </span>
               <div>
                 <strong className="block font-bold theme-text-primary">HMAC Signed Webhooks</strong>
-                <span className="text-[11.5px] theme-text-secondary leading-relaxed">Instant real-time payment success callbacks direct to your server.</span>
+                <span className="text-[12.5px] theme-text-secondary leading-relaxed">Instant real-time payment success callbacks direct to your server.</span>
               </div>
             </div>
 
@@ -2451,7 +2451,7 @@ export default function HomePage() {
               </span>
               <div>
                 <strong className="block font-bold theme-text-primary">Zero SDK Bloat</strong>
-                <span className="text-[11.5px] theme-text-secondary leading-relaxed">Works with standard fetch, axios, Python requests, or cURL.</span>
+                <span className="text-[12.5px] theme-text-secondary leading-relaxed">Works with standard fetch, axios, Python requests, or cURL.</span>
               </div>
             </div>
           </div>
@@ -2459,7 +2459,7 @@ export default function HomePage() {
           <button
             type="button"
             onClick={() => openApiDrawer('create')}
-            className="w-full mt-2 py-2.5 rounded-xl bg-[#0F2BFF] hover:bg-[#081EC4] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            className="w-full mt-2 py-2.5 rounded-xl bg-[#0F2BFF] hover:bg-[#081EC4] text-white text-[13px] font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
           >
             <span>View Full API Specification</span>
             <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
@@ -2519,18 +2519,18 @@ export default function HomePage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-[#232D42]">
             <div className="p-4 sm:p-5">
-              <div className="font-mono text-[10px] uppercase tracking-wider text-[#94A3B8] mb-2 flex items-center justify-between">
+              <div className="font-mono text-[11px] uppercase tracking-wider text-[#94A3B8] mb-2 flex items-center justify-between">
                 <span>REQUEST PAYLOAD</span>
-                <span className="text-[9px] text-[#64748B] sm:hidden font-mono">scroll ↔</span>
+                <span className="text-[10px] text-[#64748B] sm:hidden font-mono">scroll ↔</span>
               </div>
-              <pre id="sb-req-code" className="font-mono text-xs text-[#E2E8F0] overflow-x-auto leading-relaxed whitespace-pre-wrap sm:whitespace-pre break-all sm:break-normal"></pre>
+              <pre id="sb-req-code" className="font-mono text-[13px] text-[#E2E8F0] overflow-x-auto leading-relaxed whitespace-pre-wrap sm:whitespace-pre break-all sm:break-normal"></pre>
             </div>
             <div className="p-4 sm:p-5 bg-[#090C12]">
               <div className="flex items-center justify-between mb-2">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[#94A3B8]">LIVE RESPONSE</span>
-                <span id="sb-res-badge" className="font-mono text-[10px] font-bold text-[#10B981]">200 OK</span>
+                <span className="font-mono text-[11px] uppercase tracking-wider text-[#94A3B8]">LIVE RESPONSE</span>
+                <span id="sb-res-badge" className="font-mono text-[11px] font-bold text-[#10B981]">200 OK</span>
               </div>
-              <pre id="sb-res-code" className="font-mono text-xs text-[#6EE7B7] overflow-x-auto leading-relaxed whitespace-pre-wrap sm:whitespace-pre break-all sm:break-normal"></pre>
+              <pre id="sb-res-code" className="font-mono text-[13px] text-[#6EE7B7] overflow-x-auto leading-relaxed whitespace-pre-wrap sm:whitespace-pre break-all sm:break-normal"></pre>
             </div>
           </div>
         </div>
@@ -2550,28 +2550,28 @@ export default function HomePage() {
               <div className="flex items-center justify-between border-b border-[#090A10]/15 pb-3">
                 <div className="flex items-center gap-1.5">
                   <MyMobPayLogoMark className="w-5 h-5 object-contain" id="badge-6" />
-                  <span className="font-extrabold text-xs text-[#090A10]">MyMobPay Security</span>
+                  <span className="font-extrabold text-[13px] text-[#090A10]">MyMobPay Security</span>
                 </div>
-                <span className="font-mono text-[9.5px] font-bold uppercase tracking-wider bg-[#211D8A] text-white px-2.5 py-1 rounded">
+                <span className="font-mono text-[10.5px] font-bold uppercase tracking-wider bg-[#211D8A] text-white px-2.5 py-1 rounded">
                   VERIFIED RAIL
                 </span>
               </div>
 
               <div className="bg-white rounded-xl p-4 shadow-md border border-[#090A10]/10">
                 <div className="flex flex-wrap items-center gap-1.5 mb-3">
-                  <button type="button" id="sec-pill-tls" onClick={() => switchSecTab('tls')} className="px-2.5 py-1 rounded text-[10px] font-bold bg-[#0F2BFF] text-white">HTTPS / TLS</button>
-                  <button type="button" id="sec-pill-hmac" onClick={() => switchSecTab('hmac')} className="px-2.5 py-1 rounded text-[10px] font-semibold bg-[#F2F3FB] text-[#222533]">Signed Webhooks</button>
-                  <button type="button" id="sec-pill-iso" onClick={() => switchSecTab('iso')} className="px-2.5 py-1 rounded text-[10px] font-semibold bg-[#F2F3FB] text-[#222533]">Isolation</button>
+                  <button type="button" id="sec-pill-tls" onClick={() => switchSecTab('tls')} className="px-2.5 py-1 rounded text-[11px] font-bold bg-[#0F2BFF] text-white">HTTPS / TLS</button>
+                  <button type="button" id="sec-pill-hmac" onClick={() => switchSecTab('hmac')} className="px-2.5 py-1 rounded text-[11px] font-semibold bg-[#F2F3FB] text-[#222533]">Signed Webhooks</button>
+                  <button type="button" id="sec-pill-iso" onClick={() => switchSecTab('iso')} className="px-2.5 py-1 rounded text-[11px] font-semibold bg-[#F2F3FB] text-[#222533]">Isolation</button>
                 </div>
-                <div id="sec-card-heading" className="font-bold text-xs text-[#090A10]">
+                <div id="sec-card-heading" className="font-bold text-[13.5px] text-[#090A10]">
                   End-to-End HTTPS / TLS Encryption
                 </div>
-                <p id="sec-card-copy" className="mt-1 text-[11.5px] text-[#222533] leading-relaxed">
+                <p id="sec-card-copy" className="mt-1 text-[12.5px] text-[#222533] leading-relaxed">
                   All checkout sessions, merchant API keys, and webhook callbacks transit over encrypted HTTPS/TLS channels.
                 </p>
               </div>
 
-              <div className="flex items-center justify-between text-[10px] font-mono font-semibold text-[#090A10]/80">
+              <div className="flex items-center justify-between text-[11px] font-mono font-semibold text-[#090A10]/80">
                 <span>MERCHANT WORKSPACE PROTECTION</span>
                 <span className="text-[#059669]">ACTIVE</span>
               </div>
@@ -2584,13 +2584,13 @@ export default function HomePage() {
               YOUR SECURITY, <br />
               OUR PRIORITY
             </h2>
-            <p className="mt-4 text-[14.5px] text-white/85 leading-[1.65] max-w-[400px]">
+            <p className="mt-4 text-[15.5px] text-white/85 leading-[1.65] max-w-[420px]">
               Every MyMobPay session runs over encrypted HTTPS/TLS channels with merchant workspace isolation and signed webhook payloads.
             </p>
             <button
               type="button"
               onClick={() => openApiDrawer('webhook')}
-              className="mt-5 inline-flex items-center gap-2 text-[13px] font-bold text-[#D8FF66] hover:underline"
+              className="mt-5 inline-flex items-center gap-2 text-[13.5px] font-bold text-[#D8FF66] hover:underline"
             >
               <span>Inspect webhook verification spec</span>
               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
@@ -2607,7 +2607,7 @@ export default function HomePage() {
     <section id="faq-section" className="theme-bg-secondary py-12 sm:py-24 border-b theme-border transition-colors">
       <div className="max-w-[820px] mx-auto px-5 sm:px-8">
         <div className="text-center">
-          <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] theme-link">
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] theme-link">
             FREQUENTLY ASKED QUESTIONS
           </div>
           <h2 className="headline-anton text-[38px] sm:text-[48px] mt-2">
@@ -2618,33 +2618,33 @@ export default function HomePage() {
         <div className="mt-10 space-y-3">
           {/* FAQ 1 */}
           <div className="rounded-2xl theme-bg-elevated border theme-border overflow-hidden">
-            <button type="button" onClick={() => toggleFaq(1)} className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-sm theme-text-primary">
+            <button type="button" onClick={() => toggleFaq(1)} className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-[15px] sm:text-base theme-text-primary">
               <span>How does MyMobPay offer 0% transaction commission?</span>
               <svg id="faq-icon-1" className="w-4 h-4 shrink-0 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
-            <div id="faq-body-1" className="px-5 pb-4 text-xs sm:text-[13.5px] theme-text-secondary leading-relaxed">
+            <div id="faq-body-1" className="px-5 pb-4 text-[13.5px] sm:text-[14.5px] theme-text-secondary leading-relaxed">
               Instead of deducting a percentage fee from every transaction, MyMobPay operates on a flat subscription model so merchants keep 100% of their UPI and IMPS collections under active plans.
             </div>
           </div>
 
           {/* FAQ 2 */}
           <div className="rounded-2xl theme-bg-elevated border theme-border overflow-hidden">
-            <button type="button" onClick={() => toggleFaq(2)} className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-sm theme-text-primary">
+            <button type="button" onClick={() => toggleFaq(2)} className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-[15px] sm:text-base theme-text-primary">
               <span>Which payment rails are supported?</span>
               <svg id="faq-icon-2" className="w-4 h-4 shrink-0 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
-            <div id="faq-body-2" className="hidden px-5 pb-4 text-xs sm:text-[13.5px] theme-text-secondary leading-relaxed">
+            <div id="faq-body-2" className="hidden px-5 pb-4 text-[13.5px] sm:text-[14.5px] theme-text-secondary leading-relaxed">
               MyMobPay supports UPI and IMPS payment collections today, with Crypto payment support planned on the product roadmap.
             </div>
           </div>
 
           {/* FAQ 3 */}
           <div className="rounded-2xl theme-bg-elevated border theme-border overflow-hidden">
-            <button type="button" onClick={() => toggleFaq(3)} className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-sm theme-text-primary">
+            <button type="button" onClick={() => toggleFaq(3)} className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-[15px] sm:text-base theme-text-primary">
               <span>How do I integrate MyMobPay with my website or app?</span>
               <svg id="faq-icon-3" className="w-4 h-4 shrink-0 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
-            <div id="faq-body-3" className="hidden px-5 pb-4 text-xs sm:text-[13.5px] theme-text-secondary leading-relaxed">
+            <div id="faq-body-3" className="hidden px-5 pb-4 text-[13.5px] sm:text-[14.5px] theme-text-secondary leading-relaxed">
               You can create payment sessions and verify payment statuses using the MyMobPay REST API endpoints and receive real-time signed webhook callbacks on your server.
             </div>
           </div>
@@ -2664,15 +2664,15 @@ export default function HomePage() {
           READY TO KEEP 100%? <br />
           LAUNCH MYMOBPAY.
         </h2>
-        <p className="mt-3 text-sm theme-text-secondary">
+        <p className="mt-3 text-[15px] sm:text-base theme-text-secondary">
           0% transaction commission under active subscription plans.
         </p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-          <Link href="/login?mode=signup" className="btn-editorial bg-[#0F2BFF] hover:bg-[#081EC4] text-white text-[13px] font-bold px-8 py-3.5 rounded-lg inline-flex items-center justify-center">Get started free</Link>
+          <Link href="/login?mode=signup" className="btn-editorial bg-[#0F2BFF] hover:bg-[#081EC4] text-white text-[13.5px] font-bold px-8 py-3.5 rounded-lg inline-flex items-center justify-center">Get started free</Link>
           <button
             type="button"
             onClick={() => openApiDrawer('create')}
-            className="btn-editorial theme-bg-elevated border theme-border theme-text-primary text-[13px] font-bold px-6 py-3.5 rounded-lg"
+            className="btn-editorial theme-bg-elevated border theme-border theme-text-primary text-[13.5px] font-bold px-6 py-3.5 rounded-lg"
           >
             Read JSON API Docs
           </button>
@@ -2684,7 +2684,7 @@ export default function HomePage() {
   {/* ===================================================================== */}
   {/* M. CLEAN 3-COLUMN EDITORIAL FOOTER                                    */}
   {/* ===================================================================== */}
-  <footer className="theme-bg-secondary pt-14 pb-12 text-[12px] theme-text-muted border-t theme-border">
+  <footer className="theme-bg-secondary pt-14 pb-12 text-[13px] theme-text-muted border-t theme-border">
     <div className="max-w-[1040px] mx-auto px-5 sm:px-8">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-10 border-b theme-border">
         <div className="flex items-center gap-2.5">
@@ -2695,7 +2695,7 @@ export default function HomePage() {
             MyMob<span className="text-[#0F2BFF]">Pay</span>
           </span>
         </div>
-        <div className="font-mono text-[11px] theme-text-muted">
+        <div className="font-mono text-[11.5px] theme-text-muted">
           DIRECT-TO-BANK UPI & IMPS GATEWAY • MYMOBPAY.TECH
         </div>
       </div>
@@ -2743,7 +2743,7 @@ export default function HomePage() {
         </div>
       </div>
 
-      <div className="pt-6 border-t theme-border text-center text-[11px] theme-text-muted">
+      <div className="pt-6 border-t theme-border text-center text-[12px] theme-text-muted">
         © 2026 MyMobPay (mymobpay.tech). All rights reserved.
       </div>
     </div>
@@ -2756,11 +2756,11 @@ export default function HomePage() {
     <div className="flex items-center gap-2">
       <MyMobPayLogoMark className="w-5 h-5 object-contain" id="badge-9" />
       <div>
-        <div className="text-xs font-extrabold theme-text-primary leading-none">MyMobPay</div>
-        <div className="font-mono text-[9.5px] text-[#10B981] mt-0.5">0% Commission • UPI & IMPS</div>
+        <div className="text-[13px] font-extrabold theme-text-primary leading-none">MyMobPay</div>
+        <div className="font-mono text-[10.5px] text-[#10B981] mt-0.5">0% Commission • UPI & IMPS</div>
       </div>
     </div>
-    <Link href="/login?mode=signup" className="bg-[#0F2BFF] text-white text-xs font-bold px-4 py-2 rounded-lg shrink-0">Get Started Free</Link>
+    <Link href="/login?mode=signup" className="bg-[#0F2BFF] text-white text-[13px] font-bold px-4 py-2 rounded-lg shrink-0">Get Started Free</Link>
   </div>
 
   {/* ===================================================================== */}

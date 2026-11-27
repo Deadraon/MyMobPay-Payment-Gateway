@@ -343,18 +343,18 @@ Settlement: 100% Direct to Merchant UPI (Zero Gateway MDR)`;
       {/* ── Page Header ────────────────────────────────────────────── */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2">
         <div>
-          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] mb-2.5">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] mb-2.5">
             <span>Reports</span>
             <span>/</span>
             <span className="text-[var(--accent-link,#0F2BFF)] font-bold">GST &amp; Analytics</span>
-            <span className="px-2.5 py-0.5 rounded-full bg-[#10B981]/15 text-[#059669] dark:text-[#34D399] text-[10px] font-bold">
+            <span className="px-2.5 py-0.5 rounded-full bg-[#10B981]/15 text-[#059669] dark:text-[#34D399] text-[11px] font-bold">
               Tax &amp; CA Ready &bull; T+0
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl lg:text-[32px] font-bold tracking-[0.025em] text-[var(--theme-text-primary)] uppercase leading-snug">
             FINANCIAL &amp; ANALYTICS REPORTS
           </h1>
-          <p className="text-[13px] sm:text-[13.5px] text-[var(--theme-text-muted)] mt-2 leading-relaxed">
+          <p className="text-sm sm:text-[15px] text-[var(--theme-text-muted)] mt-2 leading-relaxed">
             Reconcile collections, export Indian CA/GST accounting journals, and analyze hourly UPI traffic.
           </p>
         </div>
@@ -427,10 +427,10 @@ Settlement: 100% Direct to Merchant UPI (Zero Gateway MDR)`;
         {/* Total Collections */}
         <div className="bento-card bento-card-interactive stagger-1 p-3.5 sm:p-5 group">
           <div className="flex items-center justify-between gap-1">
-            <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
+            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
               Gross Collections
             </span>
-            <div className={`flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9.5px] font-bold ${
+            <div className={`flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10.5px] font-bold ${
               metrics.totalGrowth > 0 ? 'bg-[#10B981]/15 text-[#059669] dark:text-[#34D399]' : metrics.totalGrowth < 0 ? 'bg-red-500/10 text-red-600 dark:text-red-400' : 'bg-slate-100 dark:bg-slate-800 text-[var(--theme-text-muted)]'
             }`}>
               {metrics.totalGrowth > 0 ? <TrendingUp className="w-3 h-3" /> : metrics.totalGrowth < 0 ? <TrendingDown className="w-3 h-3" /> : <Minus className="w-3 h-3" />}
@@ -440,11 +440,11 @@ Settlement: 100% Direct to Merchant UPI (Zero Gateway MDR)`;
           <div className="text-[22px] sm:text-[30px] lg:text-[34px] font-bold tracking-tight leading-none text-[var(--theme-text-primary)] my-2 sm:my-3 truncate tabular-nums">
             {formatINR(metrics.curTotal)}
           </div>
-          <div className="flex items-center justify-between text-[10px] sm:text-[11px] min-w-0">
-            <span className="text-[10.5px] font-medium text-[var(--theme-text-muted)] truncate">
+          <div className="flex items-center justify-between text-[11px] sm:text-xs min-w-0">
+            <span className="text-[11.5px] font-medium text-[var(--theme-text-muted)] truncate">
               {periodLabel}
             </span>
-            <span className="text-[10.5px] font-medium text-[var(--theme-text-muted)] truncate text-right">
+            <span className="text-[11.5px] font-medium text-[var(--theme-text-muted)] truncate text-right">
               Prior: {formatINR(metrics.prevTotal)}
             </span>
           </div>
@@ -453,10 +453,10 @@ Settlement: 100% Direct to Merchant UPI (Zero Gateway MDR)`;
         {/* Total Verified Transactions */}
         <div className="bento-card bento-card-interactive stagger-2 p-3.5 sm:p-5 group">
           <div className="flex items-center justify-between gap-1">
-            <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
+            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
               Verified Orders
             </span>
-            <div className={`flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9.5px] font-bold ${
+            <div className={`flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10.5px] font-bold ${
               metrics.countGrowth > 0 ? 'bg-[#10B981]/15 text-[#059669] dark:text-[#34D399]' : metrics.countGrowth < 0 ? 'bg-red-500/10 text-red-600 dark:text-red-400' : 'bg-slate-100 dark:bg-slate-800 text-[var(--theme-text-muted)]'
             }`}>
               {metrics.countGrowth > 0 ? <TrendingUp className="w-3 h-3" /> : metrics.countGrowth < 0 ? <TrendingDown className="w-3 h-3" /> : <Minus className="w-3 h-3" />}
@@ -466,11 +466,11 @@ Settlement: 100% Direct to Merchant UPI (Zero Gateway MDR)`;
           <div className="text-[22px] sm:text-[30px] lg:text-[34px] font-bold tracking-tight leading-none text-[var(--theme-text-primary)] my-2 sm:my-3 truncate tabular-nums">
             {metrics.curCount}
           </div>
-          <div className="flex items-center justify-between text-[10px] sm:text-[11px] min-w-0">
+          <div className="flex items-center justify-between text-[11px] sm:text-xs min-w-0">
             <span className="font-bold text-[#059669] dark:text-[#34D399]">
               {metrics.curCount} paid
             </span>
-            <span className="text-[10.5px] font-medium text-[var(--theme-text-muted)] truncate text-right">
+            <span className="text-[11.5px] font-medium text-[var(--theme-text-muted)] truncate text-right">
               Prior: {metrics.prevCount}
             </span>
           </div>
@@ -479,10 +479,10 @@ Settlement: 100% Direct to Merchant UPI (Zero Gateway MDR)`;
         {/* Average Ticket Size */}
         <div className="bento-card bento-card-interactive stagger-3 p-3.5 sm:p-5 group">
           <div className="flex items-center justify-between gap-1">
-            <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
+            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
               Average Ticket Size
             </span>
-            <div className={`flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9.5px] font-bold ${
+            <div className={`flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10.5px] font-bold ${
               metrics.avgTicketGrowth > 0 ? 'bg-[#10B981]/15 text-[#059669] dark:text-[#34D399]' : metrics.avgTicketGrowth < 0 ? 'bg-red-500/10 text-red-600 dark:text-red-400' : 'bg-slate-100 dark:bg-slate-800 text-[var(--theme-text-muted)]'
             }`}>
               {metrics.avgTicketGrowth > 0 ? <TrendingUp className="w-3 h-3" /> : <Minus className="w-3 h-3" />}
@@ -492,11 +492,11 @@ Settlement: 100% Direct to Merchant UPI (Zero Gateway MDR)`;
           <div className="text-[22px] sm:text-[30px] lg:text-[34px] font-bold tracking-tight leading-none text-[var(--theme-text-primary)] my-2 sm:my-3 truncate tabular-nums">
             {formatINR(metrics.curAvgTicket)}
           </div>
-          <div className="flex items-center justify-between text-[10px] sm:text-[11px] min-w-0">
-            <span className="text-[10.5px] font-medium text-[var(--theme-text-muted)] truncate">
+          <div className="flex items-center justify-between text-[11px] sm:text-xs min-w-0">
+            <span className="text-[11.5px] font-medium text-[var(--theme-text-muted)] truncate">
               Per customer
             </span>
-            <span className="text-[10.5px] font-medium text-[var(--theme-text-muted)] truncate text-right">
+            <span className="text-[11.5px] font-medium text-[var(--theme-text-muted)] truncate text-right">
               Prior: {formatINR(metrics.prevAvgTicket)}
             </span>
           </div>
@@ -505,10 +505,10 @@ Settlement: 100% Direct to Merchant UPI (Zero Gateway MDR)`;
         {/* Success Rate */}
         <div className="bento-card bento-card-interactive stagger-4 p-3.5 sm:p-5 group">
           <div className="flex items-center justify-between gap-1">
-            <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
+            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
               UPI Success Rate
             </span>
-            <span className="text-[9.5px] font-bold text-[var(--theme-text-muted)]">{currentOrders.length} attempts</span>
+            <span className="text-[10.5px] font-bold text-[var(--theme-text-muted)]">{currentOrders.length} attempts</span>
           </div>
           <div className="text-[22px] sm:text-[30px] lg:text-[34px] font-bold tracking-tight leading-none text-[var(--theme-text-primary)] my-2 sm:my-3 truncate tabular-nums">
             {metrics.curSuccessRate}%

@@ -126,18 +126,18 @@ export default function SupportHelpRedesign({
       {/* ── Page Header ────────────────────────────────────────────── */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2">
         <div>
-          <div className="flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] mb-2.5">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] mb-2.5">
             <span>Support</span>
             <span>/</span>
             <span className="text-[var(--accent-link,#0F2BFF)] font-bold">Help Desk &amp; Status</span>
-            <span className="px-2 py-0.5 rounded-full bg-[#10B981]/15 text-[#059669] dark:text-[#34D399] text-[9.5px] font-bold">
+            <span className="px-2 py-0.5 rounded-full bg-[#10B981]/15 text-[#059669] dark:text-[#34D399] text-[11px] font-bold">
               Priority Founder Support &bull; 24/7
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl lg:text-[32px] font-bold tracking-[0.025em] text-[var(--theme-text-primary)] uppercase leading-snug">
             SUPPORT &amp; RESOLUTION DESK
           </h1>
-          <p className="text-[13px] sm:text-[13.5px] text-[var(--theme-text-muted)] mt-2 leading-relaxed">
+          <p className="text-sm sm:text-[15px] text-[var(--theme-text-muted)] mt-2 leading-relaxed">
             Open engineering support tickets, diagnose UPI error codes, and check live bank switch health.
           </p>
         </div>

@@ -2965,10 +2965,10 @@ echo "Order Created: " . $data['orderId'];
                 </svg>
               </span>
               <div>
-                <span className="font-sans font-extrabold text-[17.5px] tracking-tight text-[var(--theme-text-primary,#090D18)] block leading-none">
+                <span className="font-sans font-extrabold text-[18px] tracking-tight text-[var(--theme-text-primary,#090D18)] block leading-none">
                   MyMob<span className="text-[#0F2BFF] dark:text-[#60A5FA]">Pay</span>
                 </span>
-                <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-[var(--theme-text-muted,#5E6782)] mt-0.5 block">
+                <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[var(--theme-text-muted,#5E6782)] mt-0.5 block">
                   0% MDR ENTERPRISE
                 </span>
               </div>
@@ -2999,10 +2999,10 @@ echo "Order Created: " . $data['orderId'];
                     <Layers className="w-3.5 h-3.5 text-white" strokeWidth={2.3} />
                   </span>
                   <div className="leading-tight min-w-0">
-                    <div className="text-[11.5px] font-extrabold text-[var(--theme-text-primary,#090D18)] group-hover:text-[#0F2BFF] dark:group-hover:text-[#60A5FA] transition-colors truncate">
+                    <div className="text-[12.5px] font-extrabold text-[var(--theme-text-primary,#090D18)] group-hover:text-[#0F2BFF] dark:group-hover:text-[#60A5FA] transition-colors truncate">
                       {isLiveUnlocked ? 'Subscription Active' : 'Free Sandbox'}
                     </div>
-                    <div className="font-mono text-[9px] text-[var(--theme-text-muted,#5E6782)] truncate">
+                    <div className="font-mono text-[10px] text-[var(--theme-text-muted,#5E6782)] truncate">
                       {isLiveUnlocked ? (
                         subDaysRemaining !== null ? `${activePlanInfo.name} • ${subDaysRemaining}d left` : `${activePlanInfo.name} • Active`
                       ) : (
@@ -3012,7 +3012,7 @@ echo "Order Created: " . $data['orderId'];
                   </div>
                 </div>
 
-                <span className={`px-1.5 py-0.5 rounded-full font-mono text-[9px] font-extrabold inline-flex items-center gap-1 shrink-0 ${
+                <span className={`px-1.5 py-0.5 rounded-full font-mono text-[10px] font-extrabold inline-flex items-center gap-1 shrink-0 ${
                   isLiveUnlocked
                     ? 'bg-[#0F2BFF]/10 dark:bg-[#0F2BFF]/20 border border-[#0F2BFF]/30 text-[#0F2BFF] dark:text-[#60A5FA]'
                     : 'bg-amber-500/15 border border-amber-500/35 text-amber-600 dark:text-amber-400'
@@ -3031,11 +3031,11 @@ echo "Order Created: " . $data['orderId'];
                     className="py-1 px-2 rounded-lg bg-[var(--theme-bg-elevated,#FFFFFF)] border border-[var(--theme-border-color,#DCE2F2)] hover:border-[#0F2BFF] flex items-center justify-between transition-all cursor-pointer group"
                     title="Root Admin Access"
                   >
-                    <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[var(--theme-text-primary,#090D18)] group-hover:text-[#0F2BFF] dark:group-hover:text-[#60A5FA]">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--theme-text-primary,#090D18)] group-hover:text-[#0F2BFF] dark:group-hover:text-[#60A5FA]">
                       <Shield className="w-3 h-3 text-[#0F2BFF] dark:text-[#60A5FA] shrink-0" />
                       <span>Admin</span>
                     </span>
-                    <span className="px-1 py-0.2 rounded bg-[#0F2BFF]/10 text-[#0F2BFF] dark:text-[#60A5FA] font-mono text-[8px] font-extrabold uppercase">
+                    <span className="px-1 py-0.2 rounded bg-[#0F2BFF]/10 text-[#0F2BFF] dark:text-[#60A5FA] font-mono text-[9px] font-extrabold uppercase">
                       Root
                     </span>
                   </button>
@@ -3050,11 +3050,11 @@ echo "Order Created: " . $data['orderId'];
                     className="py-1 px-2 rounded-lg bg-[var(--theme-bg-elevated,#FFFFFF)] border border-[var(--theme-border-color,#DCE2F2)] hover:border-[#0F2BFF] flex items-center justify-between transition-all cursor-pointer group"
                     title="Banking & Settlement"
                   >
-                    <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[var(--theme-text-primary,#090D18)] group-hover:text-[#0F2BFF] dark:group-hover:text-[#60A5FA]">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--theme-text-primary,#090D18)] group-hover:text-[#0F2BFF] dark:group-hover:text-[#60A5FA]">
                       <Building2 className="w-3 h-3 text-[#0F2BFF] dark:text-[#60A5FA] shrink-0" />
                       <span>Bank</span>
                     </span>
-                    <span className="px-1 py-0.2 rounded bg-[#10B981]/10 text-[#10B981] font-mono text-[8px] font-extrabold uppercase">
+                    <span className="px-1 py-0.2 rounded bg-[#10B981]/10 text-[#10B981] font-mono text-[9px] font-extrabold uppercase">
                       T+0
                     </span>
                   </button>
@@ -3066,11 +3066,11 @@ echo "Order Created: " . $data['orderId'];
                   className="py-1 px-2 rounded-lg bg-[var(--theme-bg-elevated,#FFFFFF)] border border-[var(--theme-border-color,#DCE2F2)] hover:border-[#10B981] flex items-center justify-between transition-all cursor-pointer group"
                   title="Extend or Upgrade Plan"
                 >
-                  <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[var(--theme-text-primary,#090D18)] group-hover:text-[#059669] dark:group-hover:text-[#34D399]">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--theme-text-primary,#090D18)] group-hover:text-[#059669] dark:group-hover:text-[#34D399]">
                     <TrendingUp className="w-3 h-3 text-[#10B981] shrink-0" />
                     <span>Extend</span>
                   </span>
-                  <span className="font-mono text-[8.5px] font-bold text-[var(--theme-text-muted,#5E6782)]">₹{activePlanInfo.price}</span>
+                  <span className="font-mono text-[9.5px] font-bold text-[var(--theme-text-muted,#5E6782)]">₹{activePlanInfo.price}</span>
                 </button>
               </div>
 
@@ -3078,7 +3078,7 @@ echo "Order Created: " . $data['orderId'];
               <button
                 type="button"
                 onClick={() => { setActiveTab('payment-links'); setIsMobileMenuOpen(false); }}
-                className="btn-enterprise w-full py-2 px-2.5 rounded-xl bg-[#0F2BFF] hover:bg-[#081EC4] text-white text-[11.5px] font-bold flex items-center justify-between shadow-xs cursor-pointer group"
+                className="btn-enterprise w-full py-2 px-2.5 rounded-xl bg-[#0F2BFF] hover:bg-[#081EC4] text-white text-[12.5px] font-bold flex items-center justify-between shadow-xs cursor-pointer group"
               >
                 <span className="flex items-center gap-1.5">
                   <span className="w-4.5 h-4.5 rounded-md bg-white/15 flex items-center justify-center group-hover:rotate-90 transition-transform duration-200">
@@ -3086,14 +3086,14 @@ echo "Order Created: " . $data['orderId'];
                   </span>
                   <span>Create Payment Link</span>
                 </span>
-                <kbd className="px-1.5 py-0.2 rounded bg-white/20 font-mono text-[9px] font-extrabold">N</kbd>
+                <kbd className="px-1.5 py-0.2 rounded bg-white/20 font-mono text-[10px] font-extrabold">N</kbd>
               </button>
             </div>
           </div>
 
           {/* Navigation Links with Original Categories */}
           <nav className="px-3.5 py-1 space-y-0.5" aria-label="Main Console Views">
-            <div className="px-2 pt-1.5 pb-1 font-mono text-[9px] font-bold uppercase tracking-wider text-[var(--theme-text-muted,#5E6782)]">
+            <div className="px-2 pt-1.5 pb-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--theme-text-muted,#5E6782)]">
               Core Workspace
             </div>
 
@@ -3106,7 +3106,7 @@ echo "Order Created: " . $data['orderId'];
                 <LayoutDashboard className="w-4 h-4 shrink-0" />
                 <span>Dashboard</span>
               </span>
-              <span className={`font-mono text-[9px] font-bold ${activeTab === 'overview' ? 'text-white/80' : 'opacity-80'}`}>T+0</span>
+              <span className={`font-mono text-[10px] font-bold ${activeTab === 'overview' ? 'text-white/80' : 'opacity-80'}`}>T+0</span>
             </button>
 
             <button
@@ -3118,7 +3118,7 @@ echo "Order Created: " . $data['orderId'];
                 <LinkIcon className="w-4 h-4 shrink-0" />
                 <span>Payment Links</span>
               </span>
-              <span className={`px-1.5 py-0.5 rounded-md font-mono text-[9.5px] font-bold transition-colors ${
+              <span className={`px-1.5 py-0.5 rounded-md font-mono text-[10.5px] font-bold transition-colors ${
                 activeTab === 'payment-links'
                   ? 'bg-white/20 text-white'
                   : 'bg-[var(--theme-bg-secondary,#EAEEFA)] text-[var(--theme-text-muted,#5E6782)]'
@@ -3136,7 +3136,7 @@ echo "Order Created: " . $data['orderId'];
                 <ShieldCheck className="w-4 h-4 shrink-0" />
                 <span>Verification</span>
               </span>
-              <span className={`font-mono text-[9px] font-bold transition-colors ${activeTab === 'verification' ? 'text-white' : 'text-[#10B981]'}`}>UTR</span>
+              <span className={`font-mono text-[10px] font-bold transition-colors ${activeTab === 'verification' ? 'text-white' : 'text-[#10B981]'}`}>UTR</span>
             </button>
 
             <button
@@ -3148,7 +3148,7 @@ echo "Order Created: " . $data['orderId'];
                 <CreditCard className="w-4 h-4 shrink-0" />
                 <span>Transactions</span>
               </span>
-              <span className={`px-1.5 py-0.5 rounded-md font-mono text-[9.5px] font-bold transition-colors ${
+              <span className={`px-1.5 py-0.5 rounded-md font-mono text-[10.5px] font-bold transition-colors ${
                 activeTab === 'transactions'
                   ? 'bg-white/20 text-white'
                   : 'bg-[#10B981]/15 text-[#059669] dark:text-[#34D399]'
@@ -3166,14 +3166,14 @@ echo "Order Created: " . $data['orderId'];
                 <BarChart3 className="w-4 h-4 shrink-0" />
                 <span>Reports &amp; GST</span>
               </span>
-              <span className={`font-mono text-[9px] transition-colors ${activeTab === 'reports' ? 'text-white/80' : 'text-[var(--theme-text-muted,#5E6782)]'}`}>CSV</span>
+              <span className={`font-mono text-[10px] transition-colors ${activeTab === 'reports' ? 'text-white/80' : 'text-[var(--theme-text-muted,#5E6782)]'}`}>CSV</span>
             </button>
 
             {/* Category: PLATFORM SAAS REVENUE (ADMIN ONLY) */}
-            <div className="px-2 pt-2 pb-1 font-mono text-[9px] font-bold uppercase tracking-wider text-[var(--theme-text-muted,#5E6782)] flex items-center justify-between">
+            <div className="px-2 pt-2 pb-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--theme-text-muted,#5E6782)] flex items-center justify-between">
               <span>Platform &amp; Dev</span>
               {isAdminUser && (
-                <span className="px-1.5 py-0.2 rounded bg-[#0F2BFF]/10 text-[#0F2BFF] dark:text-[#60A5FA] text-[8px]">ADMIN</span>
+                <span className="px-1.5 py-0.2 rounded bg-[#0F2BFF]/10 text-[#0F2BFF] dark:text-[#60A5FA] text-[9px]">ADMIN</span>
               )}
             </div>
 
@@ -3187,7 +3187,7 @@ echo "Order Created: " . $data['orderId'];
                   <Layers className="w-4 h-4 shrink-0" />
                   <span>SaaS Subscriptions</span>
                 </span>
-                <span className={`px-1.5 py-0.5 rounded-full font-mono text-[9.5px] font-bold transition-colors ${
+                <span className={`px-1.5 py-0.5 rounded-full font-mono text-[10.5px] font-bold transition-colors ${
                   activeTab === 'saas-subscriptions'
                     ? 'bg-white/20 text-white'
                     : 'bg-[#0F2BFF]/15 text-[#0F2BFF] dark:text-[#60A5FA]'
@@ -3206,7 +3206,7 @@ echo "Order Created: " . $data['orderId'];
                 <Code className="w-4 h-4 shrink-0" />
                 <span>Developer Hub</span>
               </span>
-              <span className={`font-mono text-[9px] transition-colors ${activeTab === 'developer' ? 'text-white/80' : 'opacity-75'}`}>v2.1</span>
+              <span className={`font-mono text-[10px] transition-colors ${activeTab === 'developer' ? 'text-white/80' : 'opacity-75'}`}>v2.1</span>
             </button>
 
             <button
@@ -3253,13 +3253,13 @@ echo "Order Created: " . $data['orderId'];
           </div>
           <div className="p-2.5 rounded-xl bg-[var(--theme-bg-well,#F7F9FE)] border border-[var(--theme-border-color,#DCE2F2)]">
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[var(--theme-text-primary,#090D18)]">
+              <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-[var(--theme-text-primary,#090D18)]">
                 <span className="w-2 h-2 rounded-full bg-[#10B981] animate-ping"></span>
                 <span>API Live Rails</span>
               </span>
-              <span className="font-mono text-[9.5px] font-bold px-1.5 py-0.2 rounded bg-[var(--theme-bg-secondary,#EAEEFA)] text-[#0F2BFF] dark:text-[#60A5FA]">v2.1</span>
+              <span className="font-mono text-[10px] font-bold px-1.5 py-0.2 rounded bg-[var(--theme-bg-secondary,#EAEEFA)] text-[#0F2BFF] dark:text-[#60A5FA]">v2.1</span>
             </div>
-            <div className="mt-1 flex items-center justify-between font-mono text-[9.5px] text-[var(--theme-text-muted,#5E6782)]">
+            <div className="mt-1 flex items-center justify-between font-mono text-[10.5px] text-[var(--theme-text-muted,#5E6782)]">
               <span>{attachedBank ? `${attachedBank.bank_name.split(' ')[0]} ••${attachedBank.bank_account_number ? String(attachedBank.bank_account_number).slice(-4) : '••••'}` : 'UPI Direct'}</span>
               <span className="text-[#10B981] font-bold">142ms T+0</span>
             </div>
@@ -3267,7 +3267,7 @@ echo "Order Created: " . $data['orderId'];
           <button
             onClick={() => { setIsMobileMenuOpen(false); handleSignOut(); }}
             type="button"
-            className="w-full py-2 px-3 rounded-xl text-[12px] font-bold text-[#E11D48] hover:bg-[#E11D48]/10 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="w-full py-2 px-3 rounded-xl text-[13px] font-bold text-[#E11D48] hover:bg-[#E11D48]/10 flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" /> Sign Out
           </button>
@@ -3364,16 +3364,16 @@ echo "Order Created: " . $data['orderId'];
                     setActiveTab('transactions');
                   }
                 }}
-                className="console-input h-10 w-full pl-9 pr-14 lg:pr-24 rounded-full text-xs placeholder:text-[var(--theme-text-muted,#5E6782)] focus:outline-none transition-colors"
+                className="console-input h-10 w-full pl-9 pr-14 lg:pr-24 rounded-full text-[13px] placeholder:text-[var(--theme-text-muted,#5E6782)] focus:outline-none transition-colors"
               />
               <button
                 type="button"
                 onClick={() => setIsCommandPaletteOpen(true)}
-                className="absolute right-1.5 px-2 py-1 rounded-full bg-[var(--theme-bg-secondary,#EAEEFA)] hover:bg-[#0F2BFF] text-[10px] font-mono font-bold text-[var(--theme-text-secondary,#2A3147)] hover:text-white shrink-0 inline-flex items-center gap-1 transition-all cursor-pointer"
+                className="absolute right-1.5 px-2 py-1 rounded-full bg-[var(--theme-bg-secondary,#EAEEFA)] hover:bg-[#0F2BFF] text-[10.5px] font-mono font-bold text-[var(--theme-text-secondary,#2A3147)] hover:text-white shrink-0 inline-flex items-center gap-1 transition-all cursor-pointer"
                 title="Search (⌘ 1)"
               >
                 <span className="hidden lg:inline">Quick Jump</span>
-                <span className="lg:hidden text-[9px]">⌘1</span>
+                <span className="lg:hidden text-[10px]">⌘1</span>
                 <ArrowRight className="w-3 h-3" />
               </button>
             </div>

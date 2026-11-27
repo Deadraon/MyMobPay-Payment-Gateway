@@ -1079,7 +1079,7 @@ export default function SettingsRedesign({
           ═══════════════════════════════════════════════════════════ */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2 border-b border-[var(--theme-border-color)] mb-6">
         <div>
-          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] mb-2.5">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] mb-2.5">
             <span
               className="hover:text-[var(--accent-link,#0F2BFF)] transition-colors cursor-pointer"
               onClick={() => setActiveTab && setActiveTab('overview')}
@@ -1088,14 +1088,14 @@ export default function SettingsRedesign({
             </span>
             <span>/</span>
             <span className="text-[var(--accent-link,#0F2BFF)] font-bold">Configuration</span>
-            <span className="px-2.5 py-0.5 rounded-full bg-[#10B981]/15 text-[#059669] dark:text-[#34D399] text-[10px] font-bold">
+            <span className="px-2.5 py-0.5 rounded-full bg-[#10B981]/15 text-[#059669] dark:text-[#34D399] text-[11px] font-bold">
               Direct PSP Connected &bull; T+0
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl lg:text-[32px] font-bold tracking-[0.025em] text-[var(--theme-text-primary)] uppercase leading-snug">
             SETTINGS &amp; DIRECT ROUTING
           </h1>
-          <p className="text-[13px] sm:text-[13.5px] text-[var(--theme-text-muted)] mt-2 leading-relaxed">
+          <p className="text-sm sm:text-[15px] text-[var(--theme-text-muted)] mt-2 leading-relaxed">
             Configure merchant settlement bank accounts, UPI VPAs, routing rules, notifications, and security.
           </p>
         </div>
@@ -1221,11 +1221,11 @@ export default function SettingsRedesign({
                   <div className="flex items-start gap-2.5 min-w-0 flex-1">
                     <Icon className={`w-4 h-4 shrink-0 mt-0.5 transition-colors ${isActive ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 group-hover:text-blue-600'}`} />
                     <div className="flex flex-col min-w-0 flex-1">
-                      <span className={`text-xs font-semibold leading-tight whitespace-normal break-words ${isActive ? 'text-blue-700 dark:text-blue-300' : 'text-slate-800 dark:text-slate-200'}`}>
+                      <span className={`text-[13px] font-semibold leading-tight whitespace-normal break-words ${isActive ? 'text-blue-700 dark:text-blue-300' : 'text-slate-800 dark:text-slate-200'}`}>
                         {cat.label}
                       </span>
                       {cat.subtitle && (
-                        <span className={`text-[10px] leading-tight mt-0.5 whitespace-normal break-words ${isActive ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400'}`}>
+                        <span className={`text-[11px] leading-tight mt-0.5 whitespace-normal break-words ${isActive ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400'}`}>
                           {cat.subtitle}
                         </span>
                       )}
