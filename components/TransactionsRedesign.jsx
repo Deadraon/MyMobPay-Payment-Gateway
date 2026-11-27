@@ -568,7 +568,7 @@ export default function TransactionsRedesign({
   const hasBankAccount = !!(profile?.bank_account_number && profile?.bank_name);
 
   return (
-    <div className="flex flex-col gap-6 max-w-[1520px] mx-auto w-full text-[var(--theme-text-primary)] animate-fadeIn">
+    <div className="flex flex-col gap-6 max-w-[1520px] mx-auto w-full text-slate-800 animate-fadeIn">
       {/* ═══════════════════════════════════════════════════════════
          1. TOP CONTEXT & ACTION BAR
          ═══════════════════════════════════════════════════════════ */}
@@ -582,10 +582,10 @@ export default function TransactionsRedesign({
               Live Ingestion &bull; T+0
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl lg:text-[34px] font-bold tracking-[0.02em] text-[var(--theme-text-primary)] uppercase leading-snug">
+          <h1 className="text-2xl sm:text-3xl lg:text-[32px] font-bold tracking-[0.025em] text-[var(--theme-text-primary)] uppercase leading-snug">
             TRANSACTIONS &amp; REAL-TIME AUDIT LEDGER
           </h1>
-          <p className="text-sm sm:text-[15px] text-[var(--theme-text-muted)] mt-2 leading-relaxed">
+          <p className="text-[13px] sm:text-[13.5px] text-[var(--theme-text-muted)] mt-2 leading-relaxed">
             Real-time payment audit trail across UPI QR, IMPS Direct, and Web3 rails with instant direct-to-bank settlement.
           </p>
         </div>
@@ -623,45 +623,45 @@ export default function TransactionsRedesign({
       {/* ═══════════════════════════════════════════════════════════
          2. KPI METRIC STRIP (2x2 on Mobile, 4x1 on Desktop)
          ═══════════════════════════════════════════════════════════ */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         {/* Metric 1: Total Volume */}
-        <div className="bento-card bento-card-interactive stagger-1 p-4 sm:p-5 group">
+        <div className="bento-card bento-card-interactive stagger-1 p-3.5 sm:p-5 group">
           <div className="flex items-center justify-between gap-1">
-            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
+            <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
               Total Volume
             </span>
-            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-[#0F2BFF]/10 text-[#0F2BFF] dark:text-[#60A5FA] flex items-center justify-center group-hover:scale-110 transition-transform shrink-0">
+            <span className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-[#0F2BFF]/10 text-[#0F2BFF] dark:text-[#60A5FA] flex items-center justify-center group-hover:scale-110 transition-transform shrink-0">
               <CreditCard className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </span>
           </div>
-          <div className="text-[22px] sm:text-[30px] lg:text-[34px] font-bold tracking-tight leading-none text-[var(--theme-text-primary)] my-2.5 sm:my-3 truncate tabular-nums">
+          <div className="text-[22px] sm:text-[30px] lg:text-[34px] font-bold tracking-tight leading-none text-[var(--theme-text-primary)] my-2 sm:my-3 truncate tabular-nums">
             ₹{kpiMetrics.totalVolume.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
           </div>
-          <div className="flex items-center justify-between text-[11px] sm:text-xs min-w-0">
+          <div className="flex items-center justify-between text-[10px] sm:text-[11px] min-w-0">
             <span className="font-bold text-[#059669] dark:text-[#34D399] inline-flex items-center gap-1 shrink-0">
               <TrendingUp className="w-3 h-3" />
               <span>{kpiMetrics.growthDelta}</span>
             </span>
-            <span className="font-medium text-[var(--theme-text-muted)] truncate text-right">
+            <span className="text-[10.5px] font-medium text-[var(--theme-text-muted)] truncate text-right">
               vs T-1
             </span>
           </div>
         </div>
 
         {/* Metric 2: Settled Volume */}
-        <div className="bento-card bento-card-interactive stagger-2 p-4 sm:p-5 group">
+        <div className="bento-card bento-card-interactive stagger-2 p-3.5 sm:p-5 group">
           <div className="flex items-center justify-between gap-1">
-            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
+            <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
               Settled to Bank
             </span>
-            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-[#10B981]/15 text-[#10B981] flex items-center justify-center group-hover:scale-110 transition-transform shrink-0">
+            <span className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-[#10B981]/15 text-[#10B981] flex items-center justify-center group-hover:scale-110 transition-transform shrink-0">
               <Building2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </span>
           </div>
-          <div className="text-[22px] sm:text-[30px] lg:text-[34px] font-bold tracking-tight leading-none text-[var(--theme-text-primary)] my-2.5 sm:my-3 truncate tabular-nums">
+          <div className="text-[22px] sm:text-[30px] lg:text-[34px] font-bold tracking-tight leading-none text-[var(--theme-text-primary)] my-2 sm:my-3 truncate tabular-nums">
             ₹{kpiMetrics.settledVolume.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
           </div>
-          <div className="flex items-center justify-between text-[11px] sm:text-xs min-w-0">
+          <div className="flex items-center justify-between text-[10px] sm:text-[11px] min-w-0">
             <span className="font-bold text-[#059669] dark:text-[#34D399]">
               Direct T+0
             </span>
@@ -669,19 +669,19 @@ export default function TransactionsRedesign({
         </div>
 
         {/* Metric 3: Successful Inflow */}
-        <div className="bento-card bento-card-interactive stagger-3 p-4 sm:p-5 group">
+        <div className="bento-card bento-card-interactive stagger-3 p-3.5 sm:p-5 group">
           <div className="flex items-center justify-between gap-1">
-            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
+            <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
               Successful Inflow
             </span>
-            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-[#0F2BFF]/10 text-[#0F2BFF] dark:text-[#60A5FA] flex items-center justify-center group-hover:scale-110 transition-transform shrink-0">
+            <span className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-[#0F2BFF]/10 text-[#0F2BFF] dark:text-[#60A5FA] flex items-center justify-center group-hover:scale-110 transition-transform shrink-0">
               <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </span>
           </div>
-          <div className="text-[22px] sm:text-[30px] lg:text-[34px] font-bold tracking-tight leading-none text-[var(--theme-text-primary)] my-2.5 sm:my-3 truncate tabular-nums">
+          <div className="text-[22px] sm:text-[30px] lg:text-[34px] font-bold tracking-tight leading-none text-[var(--theme-text-primary)] my-2 sm:my-3 truncate tabular-nums">
             {kpiMetrics.successfulTxns.toLocaleString('en-IN')}
           </div>
-          <div className="flex items-center justify-between text-[11px] sm:text-xs min-w-0">
+          <div className="flex items-center justify-between text-[10px] sm:text-[11px] min-w-0">
             <span className="font-bold text-[#059669] dark:text-[#34D399]">
               {kpiMetrics.conversionRate}% Conv.
             </span>
@@ -689,23 +689,23 @@ export default function TransactionsRedesign({
         </div>
 
         {/* Metric 4: Settlement Velocity */}
-        <div className="bento-card bento-card-interactive stagger-4 p-4 sm:p-5 group">
+        <div className="bento-card bento-card-interactive stagger-4 p-3.5 sm:p-5 group">
           <div className="flex items-center justify-between gap-1">
-            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
+            <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
               Credit Velocity
             </span>
-            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center group-hover:scale-110 transition-transform shrink-0">
+            <span className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center group-hover:scale-110 transition-transform shrink-0">
               <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </span>
           </div>
-          <div className="text-[22px] sm:text-[30px] lg:text-[34px] font-bold tracking-tight leading-none text-[var(--theme-text-primary)] my-2.5 sm:my-3 truncate tabular-nums">
+          <div className="text-[22px] sm:text-[30px] lg:text-[34px] font-bold tracking-tight leading-none text-[var(--theme-text-primary)] my-2 sm:my-3 truncate tabular-nums">
             142ms
           </div>
-          <div className="flex items-center justify-between text-[11px] sm:text-xs min-w-0">
-            <span className="font-medium text-[var(--theme-text-muted)] truncate">
+          <div className="flex items-center justify-between text-[10px] sm:text-[11px] min-w-0">
+            <span className="text-[10.5px] font-medium text-[var(--theme-text-muted)] truncate">
               Sub-second NPCI speed
             </span>
-            <span className="px-1.5 py-0.5 rounded-md bg-[#10B981]/15 text-[#059669] dark:text-[#34D399] text-[10px] font-bold">
+            <span className="px-1.5 py-0.5 rounded-md bg-[#10B981]/15 text-[#059669] dark:text-[#34D399] text-[9.5px] font-bold">
               T+0 Direct
             </span>
           </div>

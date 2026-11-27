@@ -468,7 +468,7 @@ export default function VerificationCenterRedesign({
   };
 
   return (
-    <div className="w-full space-y-6 font-sans antialiased text-[var(--theme-text-primary)]">
+    <div className="w-full space-y-6 font-sans antialiased text-[#0f141a]">
 
       {/* ── Header Title & Trust Badge ─────────────────────────────── */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2">
@@ -482,10 +482,10 @@ export default function VerificationCenterRedesign({
               {healthMetrics.statusLabel}
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl lg:text-[34px] font-bold tracking-[0.02em] text-[var(--theme-text-primary)] uppercase leading-snug">
+          <h1 className="text-2xl sm:text-3xl lg:text-[32px] font-bold tracking-[0.025em] text-[var(--theme-text-primary)] uppercase leading-snug">
             VERIFICATION CENTER &amp; UTR RECONCILIATION
           </h1>
-          <p className="text-sm sm:text-[15px] text-[var(--theme-text-muted)] mt-2 leading-relaxed">
+          <p className="text-[13px] sm:text-[13.5px] text-[var(--theme-text-muted)] mt-2 leading-relaxed">
             Real-time automated payment match engine. Direct-to-bank UPI reconciliation with zero middleman hold.
           </p>
         </div>
@@ -538,89 +538,89 @@ export default function VerificationCenterRedesign({
       )}
 
       {/* ── Verification Health Cards ─────────────────────────── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         
         {/* Card 1: Auto-Verification Rate */}
-        <div className="bento-card bento-card-interactive stagger-1 p-4 sm:p-5 group">
+        <div className="bento-card bento-card-interactive stagger-1 p-3.5 sm:p-5 group">
           <div className="flex items-center justify-between gap-1">
-            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
+            <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
               Confirm Rate
             </span>
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-[#10B981]/15 flex items-center justify-center text-[#10B981] group-hover:scale-110 transition-transform shrink-0">
+            <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-[#10B981]/15 flex items-center justify-center text-[#10B981] group-hover:scale-110 transition-transform shrink-0">
               <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
           </div>
-          <div className="text-[22px] sm:text-[30px] lg:text-[34px] font-bold tracking-tight leading-none text-[var(--theme-text-primary)] my-2.5 sm:my-3 truncate tabular-nums">
+          <div className="text-[22px] sm:text-[30px] lg:text-[34px] font-bold tracking-tight leading-none text-[var(--theme-text-primary)] my-2 sm:my-3 truncate tabular-nums">
             {healthMetrics.autoVerifiedRate}%
           </div>
-          <div className="flex items-center justify-between text-[11px] sm:text-xs min-w-0">
+          <div className="flex items-center justify-between text-[10px] sm:text-[11px] min-w-0">
             <span className="font-bold text-[#059669] dark:text-[#34D399]">
               Auto-Verified
             </span>
-            <span className="font-medium text-[var(--theme-text-muted)] truncate text-right">
+            <span className="text-[10.5px] font-medium text-[var(--theme-text-muted)] truncate text-right">
               {healthMetrics.autoVerifiedCount} automated
             </span>
           </div>
         </div>
 
         {/* Card 2: Avg Confirmation Latency */}
-        <div className="bento-card bento-card-interactive stagger-2 p-4 sm:p-5 group">
+        <div className="bento-card bento-card-interactive stagger-2 p-3.5 sm:p-5 group">
           <div className="flex items-center justify-between gap-1">
-            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
-              Avg Delay
+            <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
+              Avg Confirmation Delay
             </span>
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-[#0F2BFF]/10 flex items-center justify-center text-[#0F2BFF] dark:text-[#60A5FA] group-hover:scale-110 transition-transform shrink-0">
+            <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-[#0F2BFF]/10 flex items-center justify-center text-[#0F2BFF] dark:text-[#60A5FA] group-hover:scale-110 transition-transform shrink-0">
               <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
           </div>
-          <div className="text-[22px] sm:text-[30px] lg:text-[34px] font-bold tracking-tight leading-none text-[var(--theme-text-primary)] my-2.5 sm:my-3 truncate tabular-nums">
+          <div className="text-[22px] sm:text-[30px] lg:text-[34px] font-bold tracking-tight leading-none text-[var(--theme-text-primary)] my-2 sm:my-3 truncate tabular-nums">
             {healthMetrics.formattedAvgDelay}
           </div>
-          <div className="flex items-center justify-between text-[11px] sm:text-xs min-w-0">
+          <div className="flex items-center justify-between text-[10px] sm:text-[11px] min-w-0">
             <span className="font-bold text-[#0F2BFF] dark:text-[#60A5FA]">
               Avg Settlement
             </span>
-            <span className="font-medium text-[var(--theme-text-muted)] truncate text-right">
+            <span className="text-[10.5px] font-medium text-[var(--theme-text-muted)] truncate text-right">
               Instant match
             </span>
           </div>
         </div>
 
         {/* Card 3: Delayed Payments Queue */}
-        <div className="bento-card bento-card-interactive stagger-3 p-4 sm:p-5 group">
+        <div className="bento-card bento-card-interactive stagger-3 p-3.5 sm:p-5 group">
           <div className="flex items-center justify-between gap-1">
-            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
-              Delayed (&gt;5m)
+            <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
+              Delayed Payments (&gt;5m)
             </span>
-            <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform shrink-0 ${delayedOrders.length > 0 ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400' : 'bg-slate-100 dark:bg-slate-800 text-[var(--theme-text-muted)]'}`}>
+            <div className={`w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform shrink-0 ${delayedOrders.length > 0 ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400' : 'bg-slate-100 dark:bg-slate-800 text-[var(--theme-text-muted)]'}`}>
               <AlertCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
           </div>
-          <div className={`text-[22px] sm:text-[30px] lg:text-[34px] font-bold tracking-tight leading-none my-2.5 sm:my-3 truncate tabular-nums ${delayedOrders.length > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-[var(--theme-text-primary)]'}`}>
+          <div className={`text-[22px] sm:text-[30px] lg:text-[34px] font-bold tracking-tight leading-none my-2 sm:my-3 truncate tabular-nums ${delayedOrders.length > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-[var(--theme-text-primary)]'}`}>
             {delayedOrders.length}
           </div>
-          <div className="flex items-center justify-between text-[11px] sm:text-xs min-w-0">
-            <span className="font-medium text-[var(--theme-text-muted)] truncate">
+          <div className="flex items-center justify-between text-[10px] sm:text-[11px] min-w-0">
+            <span className="text-[10.5px] font-medium text-[var(--theme-text-muted)] truncate">
               {delayedOrders.length > 0 ? 'Pending confirmation' : 'All orders clear'}
             </span>
           </div>
         </div>
 
         {/* Card 4: Duplicate Warnings */}
-        <div className="bento-card bento-card-interactive stagger-4 p-4 sm:p-5 group">
+        <div className="bento-card bento-card-interactive stagger-4 p-3.5 sm:p-5 group">
           <div className="flex items-center justify-between gap-1">
-            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
+            <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
               Duplicate Flags
             </span>
-            <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform shrink-0 ${duplicateWarnings.length > 0 ? 'bg-red-500/10 text-red-600 dark:text-red-400' : 'bg-slate-100 dark:bg-slate-800 text-[var(--theme-text-muted)]'}`}>
+            <div className={`w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform shrink-0 ${duplicateWarnings.length > 0 ? 'bg-red-500/10 text-red-600 dark:text-red-400' : 'bg-slate-100 dark:bg-slate-800 text-[var(--theme-text-muted)]'}`}>
               <AlertTriangle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
           </div>
-          <div className={`text-[22px] sm:text-[30px] lg:text-[34px] font-bold tracking-tight leading-none my-2.5 sm:my-3 truncate tabular-nums ${duplicateWarnings.length > 0 ? 'text-red-600 dark:text-red-400' : 'text-[var(--theme-text-primary)]'}`}>
+          <div className={`text-[22px] sm:text-[30px] lg:text-[34px] font-bold tracking-tight leading-none my-2 sm:my-3 truncate tabular-nums ${duplicateWarnings.length > 0 ? 'text-red-600 dark:text-red-400' : 'text-[var(--theme-text-primary)]'}`}>
             {duplicateWarnings.length}
           </div>
-          <div className="flex items-center justify-between text-[11px] sm:text-xs min-w-0">
-            <span className="font-medium text-[var(--theme-text-muted)] truncate">
+          <div className="mt-2 sm:mt-2.5 flex items-center justify-between text-[10px] sm:text-[11px] min-w-0">
+            <span className="text-[10.5px] font-medium text-[var(--theme-text-muted)] truncate">
               {duplicateWarnings.length > 0 ? 'Potential double-spend' : 'Zero duplicate UTRs'}
             </span>
           </div>
@@ -630,14 +630,14 @@ export default function VerificationCenterRedesign({
 
       {/* ── Sub-navigation Tabs ───────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
-        <div className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-[#121826] border border-slate-200/70 dark:border-[#1F2A40] rounded-xl overflow-x-auto max-w-full no-scrollbar">
+        <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl">
           <button
             type="button"
             onClick={() => setActiveSubTab('delayed')}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-[13px] font-bold transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
               activeSubTab === 'delayed'
-                ? 'bg-white dark:bg-[#172033] text-slate-900 dark:text-white shadow-2xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-[#172033]/60'
+                ? 'bg-white text-slate-900 shadow-2xs'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
             }`}
           >
             <Clock className="w-3.5 h-3.5 text-amber-500" />
@@ -652,10 +652,10 @@ export default function VerificationCenterRedesign({
           <button
             type="button"
             onClick={() => setActiveSubTab('duplicates')}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-[13px] font-bold transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
               activeSubTab === 'duplicates'
-                ? 'bg-white dark:bg-[#172033] text-slate-900 dark:text-white shadow-2xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-[#172033]/60'
+                ? 'bg-white text-slate-900 shadow-2xs'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
             }`}
           >
             <AlertTriangle className="w-3.5 h-3.5 text-red-500" />
@@ -670,15 +670,15 @@ export default function VerificationCenterRedesign({
           <button
             type="button"
             onClick={() => setActiveSubTab('logs')}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-[13px] font-bold transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
               activeSubTab === 'logs'
-                ? 'bg-white dark:bg-[#172033] text-slate-900 dark:text-white shadow-2xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-[#172033]/60'
+                ? 'bg-white text-slate-900 shadow-2xs'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
             }`}
           >
             <Mail className="w-3.5 h-3.5 text-blue-500" />
             <span>Bank Notification Rails</span>
-            <span className="px-1.5 py-0.2 rounded-full text-[10px] font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+            <span className="px-1.5 py-0.2 rounded-full text-[10px] font-semibold bg-slate-200 text-slate-700">
               {emailLogs.length}
             </span>
           </button>
@@ -686,10 +686,10 @@ export default function VerificationCenterRedesign({
           <button
             type="button"
             onClick={() => setActiveSubTab('disputes')}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-[13px] font-bold transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
               activeSubTab === 'disputes'
-                ? 'bg-white dark:bg-[#172033] text-slate-900 dark:text-white shadow-2xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-[#172033]/60'
+                ? 'bg-white text-slate-900 shadow-2xs'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
             }`}
           >
             <MessageSquare className="w-3.5 h-3.5 text-indigo-500" />

@@ -427,10 +427,10 @@ export default function SubscriptionRedesign({
               0% MDR &bull; Direct Settlement
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl lg:text-[34px] font-bold tracking-[0.02em] text-[var(--theme-text-primary)] uppercase leading-snug">
+          <h1 className="text-2xl sm:text-3xl lg:text-[32px] font-bold tracking-[0.025em] text-[var(--theme-text-primary)] uppercase leading-snug">
             SAAS SUBSCRIPTIONS &amp; PLATFORM LICENSES
           </h1>
-          <p className="text-sm sm:text-[15px] text-[var(--theme-text-muted)] mt-2 leading-relaxed">
+          <p className="text-[13px] sm:text-[13.5px] text-[var(--theme-text-muted)] mt-2 leading-relaxed">
             Flat pricing with zero commission fees &bull; Instant activation via dynamic UPI QR directly into your bank
           </p>
         </div>
