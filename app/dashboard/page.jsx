@@ -2921,7 +2921,7 @@ echo "Order Created: " . $data['orderId'];
          ═══════════════════════════════════════════════════════════ */}
       <aside
         id="sidebar-drawer"
-        className={`fixed left-0 top-0 h-full w-[264px] max-w-[85vw] bg-[var(--theme-bg-sidebar,#FFFFFF)] border-r border-[var(--theme-border-color,#DCE2F2)] z-50 flex flex-col justify-between shadow-2xl md:shadow-2xs select-none text-[var(--theme-text-secondary,#2A3147)] transition-transform duration-250 ease-out md:translate-x-0 ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
+        className={`fixed left-0 top-0 h-full w-[272px] max-w-[85vw] bg-[var(--theme-bg-sidebar,#FFFFFF)] border-r border-[var(--theme-border-color,#DCE2F2)] z-50 flex flex-col justify-between shadow-2xl md:shadow-2xs select-none text-[var(--theme-text-secondary,#2A3147)] transition-transform duration-250 ease-out md:translate-x-0 ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
       >
         {/* Top Scrollable Section containing Brand, License Pod & Nav Items */}
         <div className="flex flex-col flex-1 overflow-y-auto min-h-0 custom-sidebar-scroll">
@@ -3092,8 +3092,8 @@ echo "Order Created: " . $data['orderId'];
           </div>
 
           {/* Navigation Links with Original Categories */}
-          <nav className="px-3.5 py-1 space-y-0.5" aria-label="Main Console Views">
-            <div className="px-2 pt-1.5 pb-1 font-mono text-[9px] font-bold uppercase tracking-wider text-[var(--theme-text-muted,#5E6782)]">
+          <nav className="px-3.5 py-1 space-y-1" aria-label="Main Console Views">
+            <div className="px-2.5 pt-2 pb-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--theme-text-muted,#5E6782)]">
               Core Workspace
             </div>
 
@@ -3106,7 +3106,7 @@ echo "Order Created: " . $data['orderId'];
                 <LayoutDashboard className="w-4 h-4 shrink-0" />
                 <span>Dashboard</span>
               </span>
-              <span className={`font-mono text-[9px] font-bold ${activeTab === 'overview' ? 'text-white/80' : 'opacity-80'}`}>T+0</span>
+              <span className={`font-mono text-[10px] font-bold ${activeTab === 'overview' ? 'text-white/85' : 'opacity-80'}`}>T+0</span>
             </button>
 
             <button
@@ -3118,12 +3118,12 @@ echo "Order Created: " . $data['orderId'];
                 <LinkIcon className="w-4 h-4 shrink-0" />
                 <span>Payment Links</span>
               </span>
-              <span className={`px-1.5 py-0.5 rounded-md font-mono text-[9.5px] font-bold transition-colors ${
+              <span className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-bold transition-colors ${
                 activeTab === 'payment-links'
                   ? 'bg-white/20 text-white'
                   : 'bg-[var(--theme-bg-secondary,#EAEEFA)] text-[var(--theme-text-muted,#5E6782)]'
               }`}>
-                {payLinkHistory?.length || 22}
+                {payLinkHistory?.length ?? 0}
               </span>
             </button>
 
@@ -3136,7 +3136,7 @@ echo "Order Created: " . $data['orderId'];
                 <ShieldCheck className="w-4 h-4 shrink-0" />
                 <span>Verification</span>
               </span>
-              <span className={`font-mono text-[9px] font-bold transition-colors ${activeTab === 'verification' ? 'text-white' : 'text-[#10B981]'}`}>UTR</span>
+              <span className={`font-mono text-[10px] font-bold transition-colors ${activeTab === 'verification' ? 'text-white' : 'text-[#10B981]'}`}>UTR</span>
             </button>
 
             <button
@@ -3148,12 +3148,12 @@ echo "Order Created: " . $data['orderId'];
                 <CreditCard className="w-4 h-4 shrink-0" />
                 <span>Transactions</span>
               </span>
-              <span className={`px-1.5 py-0.5 rounded-md font-mono text-[9.5px] font-bold transition-colors ${
+              <span className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-bold transition-colors ${
                 activeTab === 'transactions'
                   ? 'bg-white/20 text-white'
                   : 'bg-[#10B981]/15 text-[#059669] dark:text-[#34D399]'
               }`}>
-                {merchantOrders.length > 0 ? merchantOrders.length : 29}
+                {merchantOrders.length}
               </span>
             </button>
 
@@ -3166,14 +3166,14 @@ echo "Order Created: " . $data['orderId'];
                 <BarChart3 className="w-4 h-4 shrink-0" />
                 <span>Reports &amp; GST</span>
               </span>
-              <span className={`font-mono text-[9px] transition-colors ${activeTab === 'reports' ? 'text-white/80' : 'text-[var(--theme-text-muted,#5E6782)]'}`}>CSV</span>
+              <span className={`font-mono text-[10px] transition-colors ${activeTab === 'reports' ? 'text-white/85' : 'text-[var(--theme-text-muted,#5E6782)]'}`}>CSV</span>
             </button>
 
             {/* Category: PLATFORM SAAS REVENUE (ADMIN ONLY) */}
-            <div className="px-2 pt-2 pb-1 font-mono text-[9px] font-bold uppercase tracking-wider text-[var(--theme-text-muted,#5E6782)] flex items-center justify-between">
+            <div className="px-2.5 pt-2.5 pb-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--theme-text-muted,#5E6782)] flex items-center justify-between">
               <span>Platform &amp; Dev</span>
               {isAdminUser && (
-                <span className="px-1.5 py-0.2 rounded bg-[#0F2BFF]/10 text-[#0F2BFF] dark:text-[#60A5FA] text-[8px]">ADMIN</span>
+                <span className="px-1.5 py-0.5 rounded bg-[#0F2BFF]/10 text-[#0F2BFF] dark:text-[#60A5FA] text-[9px]">ADMIN</span>
               )}
             </div>
 
@@ -3187,12 +3187,12 @@ echo "Order Created: " . $data['orderId'];
                   <Layers className="w-4 h-4 shrink-0" />
                   <span>SaaS Subscriptions</span>
                 </span>
-                <span className={`px-1.5 py-0.5 rounded-full font-mono text-[9.5px] font-bold transition-colors ${
+                <span className={`px-2 py-0.5 rounded-full font-mono text-[10px] font-bold transition-colors ${
                   activeTab === 'saas-subscriptions'
                     ? 'bg-white/20 text-white'
                     : 'bg-[#0F2BFF]/15 text-[#0F2BFF] dark:text-[#60A5FA]'
                 }`}>
-                  {subscriptionOrders.length || 58}
+                  {subscriptionOrders.length}
                 </span>
               </button>
             )}
@@ -3206,7 +3206,7 @@ echo "Order Created: " . $data['orderId'];
                 <Code className="w-4 h-4 shrink-0" />
                 <span>Developer Hub</span>
               </span>
-              <span className={`font-mono text-[9px] transition-colors ${activeTab === 'developer' ? 'text-white/80' : 'opacity-75'}`}>v2.1</span>
+              <span className={`font-mono text-[10px] transition-colors ${activeTab === 'developer' ? 'text-white/85' : 'opacity-75'}`}>v2.1</span>
             </button>
 
             <button
@@ -3275,12 +3275,12 @@ echo "Order Created: " . $data['orderId'];
       </aside>
 
       {/* Main Content View */}
-      <main className="md:pl-[264px] flex-1 flex flex-col min-w-0 min-h-screen bg-[var(--theme-bg-canvas,#F2F4FC)] dark:bg-[#080B12] bg-arch-grid pt-16 overflow-x-hidden">
+      <main className="md:pl-[272px] flex-1 flex flex-col min-w-0 min-h-screen bg-[var(--theme-bg-canvas,#F2F4FC)] dark:bg-[#080B12] bg-arch-grid pt-16 overflow-x-hidden">
 
         {/* ═══════════════════════════════════════════════════════════
            HEADER (Theme-Adaptive Command Topbar)
            ═══════════════════════════════════════════════════════════ */}
-        <header className="fixed top-0 left-0 md:left-[264px] right-0 bg-[var(--theme-bg-elevated,#FFFFFF)] dark:bg-[#121826] border-b border-[var(--theme-border-color,#DCE2F2)] dark:border-[#1F2A40] z-40 flex items-center justify-between gap-2 px-3 sm:px-6 h-16">
+        <header className="fixed top-0 left-0 md:left-[272px] right-0 bg-[var(--theme-bg-elevated,#FFFFFF)] dark:bg-[#121826] border-b border-[var(--theme-border-color,#DCE2F2)] dark:border-[#1F2A40] z-40 flex items-center justify-between gap-2 px-3 sm:px-6 h-16">
           <div className="flex items-center gap-2 sm:gap-3 shrink-0 md:flex-1 md:min-w-0">
             {/* Mobile Hamburger Toggle — 40px target matching the right-side controls */}
             <button
@@ -3364,7 +3364,7 @@ echo "Order Created: " . $data['orderId'];
                     setActiveTab('transactions');
                   }
                 }}
-                className="console-input h-10 w-full pl-9 pr-14 lg:pr-24 rounded-full text-xs placeholder:text-[var(--theme-text-muted,#5E6782)] focus:outline-none transition-colors"
+                className="console-input h-10 w-full pl-9 pr-14 lg:pr-24 rounded-full text-[13px] placeholder:text-[var(--theme-text-muted,#5E6782)] focus:outline-none transition-colors"
               />
               <button
                 type="button"

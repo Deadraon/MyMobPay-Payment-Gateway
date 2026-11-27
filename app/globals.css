@@ -2444,6 +2444,117 @@ section[id] { scroll-margin-top: 96px; }
 .t-learn:hover .t-learn-arm-top { transform: rotate(var(--learn-spread)); }
 .t-learn:hover .t-learn-arm-bot { transform: rotate(calc(var(--learn-spread) * -1)); }
 
+/* ── Accordion expand (transitions-dev 21-accordion.md) ─────────── */
+:root {
+  --acc-expand: 250ms;
+  --acc-collapse: 250ms;
+  --acc-chevron: 250ms;
+  --acc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --stagger-dur: 500ms;
+  --stagger-distance: 12px;
+  --stagger-stagger: 40ms;
+  --stagger-blur: 3px;
+  --stagger-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --panel-open-dur: 400ms;
+  --panel-close-dur: 350ms;
+  --panel-translate-y: 20px;
+  --panel-blur: 2px;
+  --panel-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.t-acc-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--acc-collapse) var(--acc-ease);
+}
+.t-acc[data-open="true"] .t-acc-panel {
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--acc-expand) var(--acc-ease);
+}
+.t-acc-panel-inner {
+  overflow: hidden;
+  opacity: 0;
+  filter: blur(2px);
+  transition:
+    opacity var(--acc-collapse) var(--acc-ease),
+    filter var(--acc-collapse) var(--acc-ease);
+}
+.t-acc[data-open="true"] .t-acc-panel-inner {
+  opacity: 1;
+  filter: blur(0);
+  transition:
+    opacity var(--acc-expand) var(--acc-ease),
+    filter var(--acc-expand) var(--acc-ease);
+}
+.t-acc-chevron {
+  display: inline-flex;
+  transform: scaleY(1);
+  transform-origin: center;
+  transition: transform var(--acc-chevron) var(--acc-ease);
+}
+.t-acc-chevron path { vector-effect: non-scaling-stroke; }
+.t-acc[data-open="true"] .t-acc-chevron {
+  transform: scaleY(-1);
+}
+
+/* ── Texts reveal (transitions-dev 18-texts-reveal.md) ──────────── */
+.t-stagger-line {
+  display: block;
+  opacity: 0;
+  transform: translateY(var(--stagger-distance));
+  filter: blur(var(--stagger-blur));
+  transition:
+    opacity   var(--stagger-dur) var(--stagger-ease),
+    transform var(--stagger-dur) var(--stagger-ease),
+    filter    var(--stagger-dur) var(--stagger-ease);
+  will-change: transform, opacity, filter;
+}
+.t-stagger-line--2 { transition-delay: calc(var(--stagger-stagger) * 1); }
+.t-stagger-line--3 { transition-delay: calc(var(--stagger-stagger) * 2); }
+.t-stagger-line--4 { transition-delay: calc(var(--stagger-stagger) * 3); }
+.t-stagger.is-shown .t-stagger-line {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+/* ── Panel reveal (transitions-dev 07-panel-reveal.md) ──────────── */
+.t-panel-slide {
+  transform: translateY(var(--panel-translate-y));
+  opacity: 0;
+  filter: blur(var(--panel-blur));
+  transition:
+    transform var(--panel-close-dur) var(--panel-ease),
+    opacity   var(--panel-close-dur) var(--panel-ease),
+    filter    var(--panel-close-dur) var(--panel-ease);
+  will-change: transform, opacity, filter;
+}
+.t-panel-slide[data-open="true"] {
+  transform: translateY(0);
+  opacity: 1;
+  filter: blur(0);
+  transition:
+    transform var(--panel-open-dur) var(--panel-ease),
+    opacity   var(--panel-open-dur) var(--panel-ease),
+    filter    var(--panel-open-dur) var(--panel-ease);
+}
+
+/* ── Dark mode support for .opay consolidation pills ────────────── */
+html.dark .opay-old-pill {
+  background: #161D2B;
+  border-color: #232D42;
+  color: #94A3B8;
+}
+html.dark .opay-new-pill {
+  background: rgba(15, 43, 255, 0.16);
+  border-color: rgba(96, 165, 250, 0.35);
+  color: #F8FAFC;
+}
+.opay-new-pill {
+  border-color: rgba(15, 43, 255, 0.28);
+  background: rgba(15, 43, 255, 0.06);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .t-tilt-card { transform: none !important; transition: none !important; }
@@ -2451,6 +2562,8 @@ section[id] { scroll-margin-top: 96px; }
   .t-reel-strip { transition: none !important; filter: none !important; }
   .t-tabs-pill, .t-tab { transition: none !important; }
   .t-learn-chevron, .t-learn-arm { transition: none !important; }
+  .t-acc-panel, .t-acc-panel-inner, .t-acc-chevron { transition: none !important; }
+  .t-stagger-line, .t-panel-slide { transition: none !important; opacity: 1 !important; transform: none !important; filter: none !important; }
 }
 
 /* ─── Semantic Theme Engine & Legal Terms Tokens ─────────── */
@@ -2656,13 +2769,19 @@ html.dark .fixed.inset-0 button.bg-white:hover:not([data-qr]):not([data-qr] *) {
   color: #FFFFFF !important;
 }
 
-/* 10. Status and Pill Badges */
+/* 10. Status and Pill Badges & Alert Text Contrast in Dark Mode */
 html.dark main .bg-blue-50,
 html.dark [role="dialog"] .bg-blue-50,
 html.dark .fixed.inset-0 .bg-blue-50 {
   background-color: rgba(30, 58, 138, 0.3) !important;
   color: #93C5FD !important;
   border-color: rgba(59, 130, 246, 0.3) !important;
+}
+html.dark main .bg-blue-50 .text-blue-900,
+html.dark main .bg-blue-50 .text-blue-800,
+html.dark main .bg-blue-50 .text-blue-700,
+html.dark main .bg-blue-50 .text-blue-600 {
+  color: #93C5FD !important;
 }
 
 html.dark main .bg-emerald-50,
@@ -2672,6 +2791,12 @@ html.dark .fixed.inset-0 .bg-emerald-50 {
   color: #6EE7B7 !important;
   border-color: rgba(16, 185, 129, 0.3) !important;
 }
+html.dark main .bg-emerald-50 .text-emerald-900,
+html.dark main .bg-emerald-50 .text-emerald-800,
+html.dark main .bg-emerald-50 .text-emerald-700,
+html.dark main .bg-emerald-50 .text-emerald-600 {
+  color: #6EE7B7 !important;
+}
 
 html.dark main .bg-amber-50,
 html.dark [role="dialog"] .bg-amber-50,
@@ -2680,6 +2805,11 @@ html.dark .fixed.inset-0 .bg-amber-50 {
   color: #FCD34D !important;
   border-color: rgba(245, 158, 11, 0.3) !important;
 }
+html.dark main .bg-amber-50 .text-amber-900,
+html.dark main .bg-amber-50 .text-amber-800,
+html.dark main .bg-amber-50 .text-amber-700 {
+  color: #FCD34D !important;
+}
 
 html.dark main .bg-red-50,
 html.dark [role="dialog"] .bg-red-50,
@@ -2687,6 +2817,12 @@ html.dark .fixed.inset-0 .bg-red-50 {
   background-color: rgba(127, 29, 29, 0.35) !important;
   color: #FCA5A5 !important;
   border-color: rgba(239, 68, 68, 0.3) !important;
+}
+html.dark main .bg-red-50 .text-red-900,
+html.dark main .bg-red-50 .text-red-800,
+html.dark main .bg-red-50 .text-red-700,
+html.dark main .bg-red-50 .text-red-600 {
+  color: #FCA5A5 !important;
 }
 
 /* 11. Preserved QR Code Canvas Surfaces */
@@ -2765,9 +2901,9 @@ html.dark .workspace-license-pod {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: 8px 11px;
+  padding: 9.5px 12px;
   border-radius: 11px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--theme-text-muted);
   transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);

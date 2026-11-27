@@ -338,7 +338,7 @@ Settlement: 100% Direct to Merchant UPI (Zero Gateway MDR)`;
   };
 
   return (
-    <div className="w-full space-y-6 font-sans antialiased text-[#0f141a]">
+    <div className="w-full space-y-6 font-sans antialiased text-[var(--theme-text-primary)]">
 
       {/* ── Page Header ────────────────────────────────────────────── */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2">
@@ -351,17 +351,17 @@ Settlement: 100% Direct to Merchant UPI (Zero Gateway MDR)`;
               Tax &amp; CA Ready &bull; T+0
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl lg:text-[32px] font-bold tracking-[0.025em] text-[var(--theme-text-primary)] uppercase leading-snug">
+          <h1 className="text-2xl sm:text-3xl lg:text-[34px] font-bold tracking-[0.02em] text-[var(--theme-text-primary)] uppercase leading-snug">
             FINANCIAL &amp; ANALYTICS REPORTS
           </h1>
-          <p className="text-[13px] sm:text-[13.5px] text-[var(--theme-text-muted)] mt-2 leading-relaxed">
+          <p className="text-sm sm:text-[15px] text-[var(--theme-text-muted)] mt-2 leading-relaxed">
             Reconcile collections, export Indian CA/GST accounting journals, and analyze hourly UPI traffic.
           </p>
         </div>
 
         {/* Quick Period Selector */}
-        <div className="flex items-center gap-2.5 flex-wrap">
-          <div className="flex items-center p-1 bg-[var(--theme-bg-elevated)] border border-[var(--theme-border-color)] rounded-xl">
+        <div className="flex items-center gap-2.5 flex-wrap w-full md:w-auto">
+          <div className="flex items-center p-1 bg-[var(--theme-bg-elevated)] border border-[var(--theme-border-color)] rounded-xl overflow-x-auto max-w-full no-scrollbar">
             {[
               { id: 'today', label: 'Today' },
               { id: 'yesterday', label: 'Yesterday' },
@@ -374,7 +374,7 @@ Settlement: 100% Direct to Merchant UPI (Zero Gateway MDR)`;
                 key={tab.id}
                 type="button"
                 onClick={() => setTimeRange(tab.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-[13px] font-bold transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
                   timeRange === tab.id
                     ? 'bg-[#0F2BFF] text-white shadow-2xs'
                     : 'text-[var(--theme-text-muted)] hover:text-[var(--theme-text-primary)]'
@@ -388,9 +388,9 @@ Settlement: 100% Direct to Merchant UPI (Zero Gateway MDR)`;
           <button
             type="button"
             onClick={handleDownloadCsv}
-            className="btn-enterprise px-3 sm:px-5 py-2.5 rounded-xl bg-[#0F2BFF] hover:bg-[#081EC4] text-white text-xs font-bold inline-flex items-center gap-1.5 sm:gap-2 shadow-md cursor-pointer"
+            className="btn-enterprise px-3.5 sm:px-5 py-2.5 rounded-xl bg-[#0F2BFF] hover:bg-[#081EC4] text-white text-[13px] font-bold inline-flex items-center gap-1.5 sm:gap-2 shadow-md cursor-pointer shrink-0"
           >
-            <Download className="w-3.5 h-3.5" />
+            <Download className="w-4 h-4" />
             <span>Export CA CSV</span>
           </button>
         </div>
@@ -422,29 +422,29 @@ Settlement: 100% Direct to Merchant UPI (Zero Gateway MDR)`;
       )}
 
       {/* ── Core Summary KPI Cards with Comparisons ────────────────── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
 
         {/* Total Collections */}
-        <div className="bento-card bento-card-interactive stagger-1 p-3.5 sm:p-5 group">
+        <div className="bento-card bento-card-interactive stagger-1 p-4 sm:p-5 group">
           <div className="flex items-center justify-between gap-1">
-            <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
+            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
               Gross Collections
             </span>
-            <div className={`flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9.5px] font-bold ${
+            <div className={`flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold ${
               metrics.totalGrowth > 0 ? 'bg-[#10B981]/15 text-[#059669] dark:text-[#34D399]' : metrics.totalGrowth < 0 ? 'bg-red-500/10 text-red-600 dark:text-red-400' : 'bg-slate-100 dark:bg-slate-800 text-[var(--theme-text-muted)]'
             }`}>
               {metrics.totalGrowth > 0 ? <TrendingUp className="w-3 h-3" /> : metrics.totalGrowth < 0 ? <TrendingDown className="w-3 h-3" /> : <Minus className="w-3 h-3" />}
               {Math.abs(metrics.totalGrowth)}%
             </div>
           </div>
-          <div className="text-[22px] sm:text-[30px] lg:text-[34px] font-bold tracking-tight leading-none text-[var(--theme-text-primary)] my-2 sm:my-3 truncate tabular-nums">
+          <div className="text-[22px] sm:text-[30px] lg:text-[34px] font-bold tracking-tight leading-none text-[var(--theme-text-primary)] my-2.5 sm:my-3 truncate tabular-nums">
             {formatINR(metrics.curTotal)}
           </div>
-          <div className="flex items-center justify-between text-[10px] sm:text-[11px] min-w-0">
-            <span className="text-[10.5px] font-medium text-[var(--theme-text-muted)] truncate">
+          <div className="flex items-center justify-between text-[11px] sm:text-xs min-w-0">
+            <span className="font-medium text-[var(--theme-text-muted)] truncate">
               {periodLabel}
             </span>
-            <span className="text-[10.5px] font-medium text-[var(--theme-text-muted)] truncate text-right">
+            <span className="font-medium text-[var(--theme-text-muted)] truncate text-right">
               Prior: {formatINR(metrics.prevTotal)}
             </span>
           </div>

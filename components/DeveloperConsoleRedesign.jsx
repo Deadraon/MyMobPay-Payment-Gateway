@@ -153,7 +153,7 @@ export default function DeveloperConsoleRedesign({
   const [requestLogs] = useState([]);
 
   return (
-    <div className="w-full space-y-6 font-sans antialiased text-[#0f141a]">
+    <div className="w-full space-y-6 font-sans antialiased text-[var(--theme-text-primary)]">
 
       {/* ── Page Header ────────────────────────────────────────────── */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2">
@@ -166,10 +166,10 @@ export default function DeveloperConsoleRedesign({
               REST API v2.1 &bull; Direct Settlement
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl lg:text-[32px] font-bold tracking-[0.025em] text-[var(--theme-text-primary)] uppercase leading-snug">
+          <h1 className="text-2xl sm:text-3xl lg:text-[34px] font-bold tracking-[0.02em] text-[var(--theme-text-primary)] uppercase leading-snug">
             DEVELOPER &amp; API INFRASTRUCTURE
           </h1>
-          <p className="text-[13px] sm:text-[13.5px] text-[var(--theme-text-muted)] mt-2 leading-relaxed">
+          <p className="text-sm sm:text-[15px] text-[var(--theme-text-muted)] mt-2 leading-relaxed">
             Programmatic UPI checkout integration, HMAC SHA-256 webhooks, and live request inspector.
           </p>
         </div>
@@ -179,18 +179,18 @@ export default function DeveloperConsoleRedesign({
             href="https://mymobpay.tech/docs"
             target="_blank"
             rel="noopener noreferrer"
-            className="px-3.5 py-2.5 rounded-xl bg-[var(--theme-bg-elevated)] border border-[var(--theme-border-color)] hover:border-[#0F2BFF] text-xs font-bold text-[var(--theme-text-primary)] inline-flex items-center gap-2 shadow-2xs transition-all cursor-pointer"
+            className="px-4 py-2.5 rounded-xl bg-[var(--theme-bg-elevated)] border border-[var(--theme-border-color)] hover:border-[#0F2BFF] text-[13px] font-bold text-[var(--theme-text-primary)] inline-flex items-center gap-2 shadow-2xs transition-all cursor-pointer"
           >
-            <BookOpen className="w-3.5 h-3.5 text-[#0F2BFF] dark:text-[#60A5FA]" />
+            <BookOpen className="w-4 h-4 text-[#0F2BFF] dark:text-[#60A5FA]" />
             <span>Full API Reference</span>
-            <ExternalLink className="w-3 h-3 text-[var(--theme-text-muted)]" />
+            <ExternalLink className="w-3.5 h-3.5 text-[var(--theme-text-muted)]" />
           </a>
         </div>
       </div>
 
       {/* Rotate Key Feedback */}
       {rotateNotice && (
-        <div className={`p-4 rounded-xl border flex items-center justify-between gap-3 text-xs font-medium animate-in fade-in duration-200 ${
+        <div className={`p-4 rounded-xl border flex items-center justify-between gap-3 text-[13px] font-medium animate-in fade-in duration-200 ${
           rotateNotice.type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-red-50 border-red-200 text-red-800'
         }`}>
           <div className="flex items-center gap-2.5">
@@ -202,7 +202,7 @@ export default function DeveloperConsoleRedesign({
       )}
 
       {/* ── Sub-navigation ───────────────────────────────────────────── */}
-      <div className="flex items-center gap-1.5 p-1 bg-[var(--theme-bg-elevated)] border border-[var(--theme-border-color)] rounded-xl w-fit">
+      <div className="flex items-center gap-1.5 p-1 bg-[var(--theme-bg-elevated)] border border-[var(--theme-border-color)] rounded-xl w-fit max-w-full overflow-x-auto no-scrollbar">
         {[
           { id: 'keys', label: 'API Keys', icon: Key },
           { id: 'webhooks', label: 'Webhooks & HMAC', icon: Send },
@@ -215,7 +215,7 @@ export default function DeveloperConsoleRedesign({
               key={tab.id}
               type="button"
               onClick={() => setActiveSubTab(tab.id)}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-[13px] font-bold transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
                 activeSubTab === tab.id
                   ? 'bg-[#0F2BFF] text-white shadow-2xs'
                   : 'text-[var(--theme-text-muted)] hover:text-[var(--theme-text-primary)]'
