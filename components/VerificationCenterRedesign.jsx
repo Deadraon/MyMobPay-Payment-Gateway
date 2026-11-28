@@ -113,6 +113,34 @@ export default function VerificationCenterRedesign({
   const [manualRemarks, setManualRemarks] = useState('');
   const [isVerifying, setIsVerifying] = useState(false);
   const [actionFeedback, setActionFeedback] = useState(null);
+  const [checkingGmail, setCheckingGmail] = useState(false);
+  const [capturedGmailVal, setCapturedGmailVal] = useState(profile?.gmail_verification_code || '');
+
+  const forwardingEmail = profile?.api_key ? `${profile.api_key}@mymobpay.tech` : '';
+  const filterKeywords = 'credited OR received OR UPI OR IMPS OR NEFT';
+
+  const handleCopyText = (text, key) => {
+    if (!text) return;
+    navigator.clipboard.writeText(text);
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(null), 2000);
+  };
+
+  const handleCheckGmailCode = async () => {
+    if (!profile?.id || checkingGmail) return;
+    setCheckingGmail(true);
+    try {
+      const { data } = await supabase
+        .from('merchants')
+        .select('gmail_verification_code')
+        .eq('id', profile.id)
+        .single();
+      if (data?.gmail_verification_code) {
+        setCapturedGmailVal(data.gmail_verification_code);
+      }
+    } catch {}
+    setCheckingGmail(false);
+  };
 
   // Customer Disputes & Claims State
   const [disputes, setDisputes] = useState(() => {
@@ -1009,6 +1037,120 @@ export default function VerificationCenterRedesign({
               <p className="mt-0.5 text-blue-700 text-[11px]">
                 When your customer pays via PhonePe, Google Pay, or Paytm, the money deposits immediately into your own bank account. Your bank triggers an instant credit notification (HDFC, ICICI, SBI, Axis, etc.), and our engine matches the exact amount and UTR in under 30 seconds.
               </p>
+            </div>
+          </div>
+
+          {/* Gmail Auto-Verification Setup Card */}
+          <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs space-y-4">
+            <div className="flex items-start justify-between gap-3 flex-wrap">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <Mail className="w-4 h-4 text-blue-600" />
+                  Gmail Auto-Verification Setup
+                </h3>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  Forward your bank credit alert emails to your dedicated cloud address for instant automatic UTR verification.
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <a
+                  href="https://mail.google.com/mail/u/0/#settings/fwdandpop"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-bold inline-flex items-center gap-1 transition-colors"
+                >
+                  <span>1. Gmail Forwarding</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+                <a
+                  href="https://mail.google.com/mail/u/0/#settings/filters"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-bold inline-flex items-center gap-1 transition-colors"
+                >
+                  <span>2. Gmail Filters</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  Your Dedicated Forwarding Address
+                </span>
+                <div className="flex items-center gap-2">
+                  <code className="flex-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 font-mono text-[11px] text-slate-800 select-all truncate">
+                    {forwardingEmail || 'Loading...'}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyText(forwardingEmail, 'forward_email')}
+                    className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                  >
+                    {copiedKey === 'forward_email' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                    <span>{copiedKey === 'forward_email' ? 'Copied' : 'Copy'}</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  Filter &quot;Has the words&quot; Keywords
+                </span>
+                <div className="flex items-center gap-2">
+                  <code className="flex-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 font-mono text-[11px] text-slate-800 select-all truncate">
+                    {filterKeywords}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyText(filterKeywords, 'filter_words')}
+                    className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                  >
+                    {copiedKey === 'filter_words' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                    <span>{copiedKey === 'filter_words' ? 'Copied' : 'Copy'}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 flex-wrap pt-1 border-t border-slate-100">
+              <div className="text-[11px] text-slate-500">
+                After adding the forwarding address in Gmail, click <strong>Check Google Confirmation</strong> to grab the verification link/code.
+              </div>
+              <div className="flex items-center gap-2">
+                {capturedGmailVal ? (
+                  capturedGmailVal.startsWith('http') ? (
+                    <a
+                      href={capturedGmailVal}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold inline-flex items-center gap-1"
+                    >
+                      <span>Confirm Forwarding in Google</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleCopyText(capturedGmailVal.replace(/^CODE:/, ''), 'gmail_code')}
+                      className="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-mono font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <span>{capturedGmailVal.replace(/^CODE:/, '')}</span>
+                      {copiedKey === 'gmail_code' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                    </button>
+                  )
+                ) : null}
+                <button
+                  type="button"
+                  onClick={handleCheckGmailCode}
+                  disabled={checkingGmail}
+                  className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  <RefreshCw className={`w-3 h-3 ${checkingGmail ? 'animate-spin' : ''}`} />
+                  <span>{checkingGmail ? 'Checking...' : 'Check Google Confirmation'}</span>
+                </button>
+              </div>
             </div>
           </div>
 
