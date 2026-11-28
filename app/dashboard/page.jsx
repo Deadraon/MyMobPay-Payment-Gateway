@@ -2287,25 +2287,22 @@ export default function DashboardPage() {
   };
 
   const handleDismissVerification = async () => {
+    const codeToDismiss = profile?.gmail_verification_code;
+    if (typeof window !== 'undefined' && user?.id && codeToDismiss) {
+      try {
+        localStorage.setItem(`mmp_dismissed_gmail_${user.id}`, codeToDismiss);
+      } catch {}
+    }
+    setProfile(prev => (prev ? { ...prev, gmail_verification_code: null } : prev));
 
     try {
-
       await supabase
-
         .from('merchants')
-
         .update({ gmail_verification_code: null })
-
         .eq('id', user.id);
-
-      setProfile({ ...profile, gmail_verification_code: null });
-
     } catch (error) {
-
       console.error('Failed to dismiss banner', error);
-
     }
-
   };
 
   // Filter Transactions list
@@ -3677,7 +3674,8 @@ echo "Order Created: " . $data['orderId'];
 
             {/* Gmail Forwarding Banner */}
 
-            {profile?.gmail_verification_code && (
+            {profile?.gmail_verification_code &&
+              !(typeof window !== 'undefined' && user?.id && localStorage.getItem(`mmp_dismissed_gmail_${user.id}`) === profile.gmail_verification_code) && (
 
               <div className="p-5 bg-blue-50 border border-blue-200 rounded-2xl text-blue-900 shadow-sm relative pr-12">
 
