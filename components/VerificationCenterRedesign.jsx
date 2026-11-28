@@ -113,7 +113,15 @@ export default function VerificationCenterRedesign({
   const [isVerifying, setIsVerifying] = useState(false);
   const [actionFeedback, setActionFeedback] = useState(null);
   const [checkingGmail, setCheckingGmail] = useState(false);
-  const [capturedGmailVal, setCapturedGmailVal] = useState(profile?.gmail_verification_code || '');
+  const [capturedGmailVal, setCapturedGmailVal] = useState(() => {
+    const val = profile?.gmail_verification_code || '';
+    if (!val) return '';
+    if (typeof window !== 'undefined' && profile?.id) {
+      const dismissed = localStorage.getItem(`mmp_dismissed_gmail_${profile.id}`);
+      if (dismissed === val) return '';
+    }
+    return val;
+  });
 
   const forwardingEmail = profile?.api_key ? `${profile.api_key}@mymobpay.tech` : '';
   const filterKeywords = 'credited OR received OR UPI OR IMPS OR NEFT';
@@ -125,6 +133,24 @@ export default function VerificationCenterRedesign({
     setTimeout(() => setCopiedKey(null), 2000);
   };
 
+  const handleDismissGmailCode = async () => {
+    const valToClear = capturedGmailVal;
+    setCapturedGmailVal('');
+    if (typeof window !== 'undefined' && profile?.id && valToClear) {
+      try {
+        localStorage.setItem(`mmp_dismissed_gmail_${profile.id}`, valToClear);
+      } catch {}
+    }
+    if (profile?.id) {
+      try {
+        await supabase
+          .from('merchants')
+          .update({ gmail_verification_code: null })
+          .eq('id', profile.id);
+      } catch {}
+    }
+  };
+
   const handleCheckGmailCode = async () => {
     if (!profile?.id || checkingGmail) return;
     setCheckingGmail(true);
@@ -134,8 +160,12 @@ export default function VerificationCenterRedesign({
         .select('gmail_verification_code')
         .eq('id', profile.id)
         .single();
-      if (data?.gmail_verification_code) {
-        setCapturedGmailVal(data.gmail_verification_code);
+      const val = data?.gmail_verification_code || '';
+      const dismissed = typeof window !== 'undefined' ? localStorage.getItem(`mmp_dismissed_gmail_${profile.id}`) : null;
+      if (val && val !== dismissed) {
+        setCapturedGmailVal(val);
+      } else {
+        setCapturedGmailVal('');
       }
     } catch {}
     setCheckingGmail(false);
@@ -641,6 +671,7 @@ export default function VerificationCenterRedesign({
                   href={capturedGmailVal}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={handleDismissGmailCode}
                   className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold inline-flex items-center gap-1"
                 >
                   <span>Confirm Forwarding in Google</span>
