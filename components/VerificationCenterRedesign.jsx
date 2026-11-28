@@ -92,8 +92,7 @@ export default function VerificationCenterRedesign({
   onRefresh,
   setActiveTab
 }) {
-  const [activeSubTab, setActiveSubTab] = useState('delayed'); // 'delayed' | 'duplicates' | 'logs'
-  const [delayedThreshold, setDelayedThreshold] = useState('5m'); // '5m' | '15m' | '30m' | '1h' | 'all'
+  const [activeSubTab, setActiveSubTab] = useState('utr'); // 'utr' | 'logs'
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedKey, setCopiedKey] = useState(null);
 
@@ -302,34 +301,24 @@ export default function VerificationCenterRedesign({
     };
   }, [orders]);
 
-  // ── 2. Delayed & Unconfirmed Payments ───────────────────────────
-  const delayedOrders = useMemo(() => {
-    const now = Date.now();
-    const thresholdMs = {
-      '5m': 5 * 60 * 1000,
-      '15m': 15 * 60 * 1000,
-      '30m': 30 * 60 * 1000,
-      '1h': 60 * 60 * 1000,
-      'all': 0
-    }[delayedThreshold] || 0;
-
+  // ── 2. Customer-Submitted UTRs Awaiting Verification ────────────
+  const customerUtrOrders = useMemo(() => {
     return orders.filter(o => {
       if (!isPending(o)) return false;
-      const orderTime = new Date(o.created_at || 0).getTime();
-      const elapsed = now - orderTime;
-      if (elapsed < thresholdMs) return false;
+      const submittedUtr = (o.customer_utr || o.utr || '').trim();
+      if (!submittedUtr) return false;
 
       if (searchQuery) {
         const q = searchQuery.toLowerCase().trim();
         const idMatch = (o.id || '').toLowerCase().includes(q);
         const noteMatch = (o.note || '').toLowerCase().includes(q);
-        const utrMatch = (o.utr || o.customer_utr || '').toLowerCase().includes(q);
+        const utrMatch = submittedUtr.toLowerCase().includes(q);
         const vpaMatch = (o.customer_vpa || '').toLowerCase().includes(q);
         return idMatch || noteMatch || utrMatch || vpaMatch;
       }
       return true;
     });
-  }, [orders, delayedThreshold, searchQuery]);
+  }, [orders, searchQuery]);
 
   // ── 3. Duplicate Payment Warnings ───────────────────────────────
   const duplicateWarnings = useMemo(() => {
@@ -567,132 +556,137 @@ export default function VerificationCenterRedesign({
         </div>
       )}
 
-      {/* ── Verification Health Cards ─────────────────────────── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-        
-        {/* Card 1: Auto-Verification Rate */}
-        <div className="bento-card bento-card-interactive stagger-1 p-3.5 sm:p-5 group">
-          <div className="flex items-center justify-between gap-1">
-            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
-              Confirm Rate
-            </span>
-            <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-[#10B981]/15 flex items-center justify-center text-[#10B981] group-hover:scale-110 transition-transform shrink-0">
-              <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            </div>
+      {/* ── Gmail Auto-Verification Setup (Always Visible) ─────────────── */}
+      <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs space-y-4">
+        <div className="flex items-start justify-between gap-3 flex-wrap">
+          <div>
+            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <Mail className="w-4 h-4 text-blue-600" />
+              Auto-Verification Setup (Gmail Forwarding)
+            </h3>
+            <p className="text-[11px] text-slate-500 mt-0.5">
+              Forward your bank credit alert emails to your dedicated cloud address for instant automatic UTR verification.
+            </p>
           </div>
-          <div className="text-[22px] sm:text-[30px] lg:text-[34px] font-bold tracking-tight leading-none text-[var(--theme-text-primary)] my-2 sm:my-3 truncate tabular-nums">
-            {healthMetrics.autoVerifiedRate}%
-          </div>
-          <div className="flex items-center justify-between text-[11px] sm:text-xs min-w-0">
-            <span className="font-bold text-[#059669] dark:text-[#34D399]">
-              Auto-Verified
-            </span>
-            <span className="text-[11.5px] font-medium text-[var(--theme-text-muted)] truncate text-right">
-              {healthMetrics.autoVerifiedCount} automated
-            </span>
-          </div>
-        </div>
-
-        {/* Card 2: Avg Confirmation Latency */}
-        <div className="bento-card bento-card-interactive stagger-2 p-3.5 sm:p-5 group">
-          <div className="flex items-center justify-between gap-1">
-            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
-              Avg Confirmation Delay
-            </span>
-            <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-[#0F2BFF]/10 flex items-center justify-center text-[#0F2BFF] dark:text-[#60A5FA] group-hover:scale-110 transition-transform shrink-0">
-              <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            </div>
-          </div>
-          <div className="text-[22px] sm:text-[30px] lg:text-[34px] font-bold tracking-tight leading-none text-[var(--theme-text-primary)] my-2 sm:my-3 truncate tabular-nums">
-            {healthMetrics.formattedAvgDelay}
-          </div>
-          <div className="flex items-center justify-between text-[11px] sm:text-xs min-w-0">
-            <span className="font-bold text-[#0F2BFF] dark:text-[#60A5FA]">
-              Avg Settlement
-            </span>
-            <span className="text-[11.5px] font-medium text-[var(--theme-text-muted)] truncate text-right">
-              Instant match
-            </span>
+          <div className="flex items-center gap-2">
+            <a
+              href="https://mail.google.com/mail/u/0/#settings/fwdandpop"
+              target="_blank"
+              rel="noreferrer"
+              className="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-bold inline-flex items-center gap-1 transition-colors"
+            >
+              <span>1. Gmail Forwarding</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+            <a
+              href="https://mail.google.com/mail/u/0/#settings/filters"
+              target="_blank"
+              rel="noreferrer"
+              className="px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-bold inline-flex items-center gap-1 transition-colors"
+            >
+              <span>2. Gmail Filters</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
           </div>
         </div>
 
-        {/* Card 3: Delayed Payments Queue */}
-        <div className="bento-card bento-card-interactive stagger-3 p-3.5 sm:p-5 group">
-          <div className="flex items-center justify-between gap-1">
-            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
-              Delayed Payments (&gt;5m)
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              Your Dedicated Forwarding Address
             </span>
-            <div className={`w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform shrink-0 ${delayedOrders.length > 0 ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400' : 'bg-slate-100 dark:bg-slate-800 text-[var(--theme-text-muted)]'}`}>
-              <AlertCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            <div className="flex items-center gap-2">
+              <code className="flex-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 font-mono text-[11px] text-slate-800 select-all truncate">
+                {forwardingEmail || 'Loading...'}
+              </code>
+              <button
+                type="button"
+                onClick={() => handleCopyText(forwardingEmail, 'forward_email')}
+                className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer"
+              >
+                {copiedKey === 'forward_email' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                <span>{copiedKey === 'forward_email' ? 'Copied' : 'Copy'}</span>
+              </button>
             </div>
           </div>
-          <div className={`text-[22px] sm:text-[30px] lg:text-[34px] font-bold tracking-tight leading-none my-2 sm:my-3 truncate tabular-nums ${delayedOrders.length > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-[var(--theme-text-primary)]'}`}>
-            {delayedOrders.length}
-          </div>
-          <div className="flex items-center justify-between text-[11px] sm:text-xs min-w-0">
-            <span className="text-[11.5px] font-medium text-[var(--theme-text-muted)] truncate">
-              {delayedOrders.length > 0 ? 'Pending confirmation' : 'All orders clear'}
+
+          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              Filter &quot;Has the words&quot; Keywords
             </span>
+            <div className="flex items-center gap-2">
+              <code className="flex-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 font-mono text-[11px] text-slate-800 select-all truncate">
+                {filterKeywords}
+              </code>
+              <button
+                type="button"
+                onClick={() => handleCopyText(filterKeywords, 'filter_words')}
+                className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer"
+              >
+                {copiedKey === 'filter_words' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                <span>{copiedKey === 'filter_words' ? 'Copied' : 'Copy'}</span>
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* Card 4: Duplicate Warnings */}
-        <div className="bento-card bento-card-interactive stagger-4 p-3.5 sm:p-5 group">
-          <div className="flex items-center justify-between gap-1">
-            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-muted)] truncate">
-              Duplicate Flags
-            </span>
-            <div className={`w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform shrink-0 ${duplicateWarnings.length > 0 ? 'bg-red-500/10 text-red-600 dark:text-red-400' : 'bg-slate-100 dark:bg-slate-800 text-[var(--theme-text-muted)]'}`}>
-              <AlertTriangle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            </div>
+        <div className="flex items-center justify-between gap-3 flex-wrap pt-1 border-t border-slate-100">
+          <div className="text-[11px] text-slate-500">
+            After adding the forwarding address in Gmail, click <strong>Check Google Confirmation</strong> to grab the verification link/code.
           </div>
-          <div className={`text-[22px] sm:text-[30px] lg:text-[34px] font-bold tracking-tight leading-none my-2 sm:my-3 truncate tabular-nums ${duplicateWarnings.length > 0 ? 'text-red-600 dark:text-red-400' : 'text-[var(--theme-text-primary)]'}`}>
-            {duplicateWarnings.length}
-          </div>
-          <div className="mt-2 sm:mt-2.5 flex items-center justify-between text-[11px] sm:text-xs min-w-0">
-            <span className="text-[11.5px] font-medium text-[var(--theme-text-muted)] truncate">
-              {duplicateWarnings.length > 0 ? 'Potential double-spend' : 'Zero duplicate UTRs'}
-            </span>
+          <div className="flex items-center gap-2">
+            {capturedGmailVal ? (
+              capturedGmailVal.startsWith('http') ? (
+                <a
+                  href={capturedGmailVal}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold inline-flex items-center gap-1"
+                >
+                  <span>Confirm Forwarding in Google</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleCopyText(capturedGmailVal.replace(/^CODE:/, ''), 'gmail_code')}
+                  className="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-mono font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <span>{capturedGmailVal.replace(/^CODE:/, '')}</span>
+                  {copiedKey === 'gmail_code' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                </button>
+              )
+            ) : null}
+            <button
+              type="button"
+              onClick={handleCheckGmailCode}
+              disabled={checkingGmail}
+              className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw className={`w-3 h-3 ${checkingGmail ? 'animate-spin' : ''}`} />
+              <span>{checkingGmail ? 'Checking...' : 'Check Google Confirmation'}</span>
+            </button>
           </div>
         </div>
-
       </div>
 
       {/* ── Sub-navigation Tabs ───────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
         <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl">
           <button
             type="button"
-            onClick={() => setActiveSubTab('delayed')}
+            onClick={() => setActiveSubTab('utr')}
             className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-              activeSubTab === 'delayed'
+              activeSubTab === 'utr'
                 ? 'bg-white text-slate-900 shadow-2xs'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
             }`}
           >
-            <Clock className="w-3.5 h-3.5 text-amber-500" />
-            <span>Delayed Payments</span>
-            {delayedOrders.length > 0 && (
+            <UserCheck className="w-3.5 h-3.5 text-amber-500" />
+            <span>Customer Submitted UTRs</span>
+            {customerUtrOrders.length > 0 && (
               <span className="px-1.5 py-0.2 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800">
-                {delayedOrders.length}
-              </span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveSubTab('duplicates')}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-              activeSubTab === 'duplicates'
-                ? 'bg-white text-slate-900 shadow-2xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
-            }`}
-          >
-            <AlertTriangle className="w-3.5 h-3.5 text-red-500" />
-            <span>Duplicate Warnings</span>
-            {duplicateWarnings.length > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full text-[10px] font-semibold bg-red-100 text-red-800">
-                {duplicateWarnings.length}
+                {customerUtrOrders.length}
               </span>
             )}
           </button>
@@ -707,28 +701,10 @@ export default function VerificationCenterRedesign({
             }`}
           >
             <Mail className="w-3.5 h-3.5 text-blue-500" />
-            <span>Bank Notification Rails</span>
+            <span>Bank Notification Logs</span>
             <span className="px-1.5 py-0.2 rounded-full text-[10px] font-semibold bg-slate-200 text-slate-700">
               {emailLogs.length}
             </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveSubTab('disputes')}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-              activeSubTab === 'disputes'
-                ? 'bg-white text-slate-900 shadow-2xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
-            }`}
-          >
-            <MessageSquare className="w-3.5 h-3.5 text-indigo-500" />
-            <span>Customer Disputes</span>
-            {disputes.filter((d) => d.status !== 'resolved').length > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full text-[10px] font-semibold bg-indigo-100 text-indigo-800">
-                {disputes.filter((d) => d.status !== 'resolved').length}
-              </span>
-            )}
           </button>
         </div>
 
@@ -746,54 +722,18 @@ export default function VerificationCenterRedesign({
       </div>
 
       {/* ═════════════════════════════════════════════════════════════
-          SUB-TAB A: DELAYED / UNCONFIRMED PAYMENTS
+          SUB-TAB A: CUSTOMER SUBMITTED UTRs
          ═════════════════════════════════════════════════════════════ */}
-      {activeSubTab === 'delayed' && (
+      {activeSubTab === 'utr' && (
         <div className="space-y-4">
-          
-          {/* Threshold filter pills */}
-          <div className="flex items-center justify-between flex-wrap gap-2 px-4 py-2.5 bg-white border border-slate-200 rounded-xl">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-600">
-              <Filter className="w-3.5 h-3.5 text-slate-400" />
-              <span>Delay Threshold:</span>
-              <div className="flex items-center gap-1">
-                {[
-                  { id: '5m', label: '> 5 Mins' },
-                  { id: '15m', label: '> 15 Mins' },
-                  { id: '30m', label: '> 30 Mins' },
-                  { id: '1h', label: '> 1 Hour' },
-                  { id: 'all', label: 'All Pending' }
-                ].map(t => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setDelayedThreshold(t.id)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition-colors ${
-                      delayedThreshold === t.id
-                        ? 'bg-[#0c2340] text-white'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                    }`}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <span className="text-[11px] text-slate-500 font-medium">
-              Showing <strong className="text-slate-800">{delayedOrders.length}</strong> unconfirmed payments
-            </span>
-          </div>
-
-          {/* Delayed Payments Table */}
-          {delayedOrders.length === 0 ? (
+          {customerUtrOrders.length === 0 ? (
             <div className="bg-white border border-slate-200 rounded-xl p-12 text-center shadow-xs">
               <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 mx-auto flex items-center justify-center mb-3">
                 <CheckCircle2 className="w-6 h-6" />
               </div>
-              <h3 className="text-sm font-bold text-slate-900">No delayed payments detected</h3>
+              <h3 className="text-sm font-bold text-slate-900">No pending customer-submitted UTRs</h3>
               <p className="text-xs text-slate-500 max-w-md mx-auto mt-1">
-                All recent customer payments have either settled automatically or fall within the standard checkout window.
+                When a customer submits a 12-digit UTR manually on the checkout page and auto-verification hasn&apos;t matched it yet, it will appear here for review.
               </p>
             </div>
           ) : (
@@ -811,7 +751,7 @@ export default function VerificationCenterRedesign({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {delayedOrders.map(order => {
+                    {customerUtrOrders.map(order => {
                       const isCheckingThis = checkingOrderId === order.id;
                       const customerUtr = order.customer_utr || order.utr || '';
 
@@ -925,235 +865,10 @@ export default function VerificationCenterRedesign({
       )}
 
       {/* ═════════════════════════════════════════════════════════════
-          SUB-TAB B: DUPLICATE PAYMENT WARNINGS
-         ═════════════════════════════════════════════════════════════ */}
-      {activeSubTab === 'duplicates' && (
-        <div className="space-y-4">
-          
-          <div className="px-4 py-3 bg-amber-50 border border-amber-200 rounded-xl flex items-start gap-3">
-            <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-            <div className="text-xs text-amber-800">
-              <p className="font-bold">Automated Fraud & Double-Spend Protection</p>
-              <p className="mt-0.5 text-amber-700 text-[11px]">
-                This engine scans for two collision vectors: (1) Multiple orders referencing the exact same bank UTR, and (2) Multiple orders of the identical amount from the same customer VPA within 15 minutes. Verify bank settlement before dispatching goods.
-              </p>
-            </div>
-          </div>
-
-          {duplicateWarnings.length === 0 ? (
-            <div className="bg-white border border-slate-200 rounded-xl p-12 text-center shadow-xs">
-              <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 mx-auto flex items-center justify-center mb-3">
-                <ShieldCheck className="w-6 h-6" />
-              </div>
-              <h3 className="text-sm font-bold text-slate-900">No duplicate payments or collision warnings</h3>
-              <p className="text-xs text-slate-500 max-w-md mx-auto mt-1">
-                All recorded customer orders and bank UTRs are unique. Your account has zero flagged transaction collisions.
-              </p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-4">
-              {duplicateWarnings.map(w => (
-                <div key={w.id} className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
-                    <div className="flex items-center gap-2.5">
-                      <span className={`p-1.5 rounded-lg ${w.severity === 'high' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}`}>
-                        <AlertTriangle className="w-4 h-4" />
-                      </span>
-                      <div>
-                        <h4 className="text-xs font-bold text-slate-900">{w.title}</h4>
-                        <span className="text-[11px] font-mono text-slate-500">{w.sharedKey}</span>
-                      </div>
-                    </div>
-                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold self-start sm:self-auto ${
-                      w.severity === 'high' ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-amber-50 text-amber-700 border border-amber-200'
-                    }`}>
-                      {w.severity === 'high' ? 'Action Required' : 'Review Recommended'}
-                    </span>
-                  </div>
-
-                  <p className="text-xs text-slate-600 my-3">{w.description}</p>
-
-                  {/* Conflicting orders side-by-side table */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
-                    {w.orders.map((ord, idx) => (
-                      <div key={ord.id} className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs space-y-1.5">
-                        <div className="flex items-center justify-between">
-                          <span className="font-bold text-slate-800">Order #{idx + 1}</span>
-                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                            isVerified(ord) ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
-                          }`}>
-                            {ord.status || 'pending'}
-                          </span>
-                        </div>
-                        <div className="text-[11px] text-slate-600 font-mono">
-                          ID: {ord.id}
-                        </div>
-                        <div className="flex justify-between text-[11px] pt-1">
-                          <span className="text-slate-500">Amount:</span>
-                          <span className="font-bold font-mono text-slate-900">{formatINR(ord.amount)}</span>
-                        </div>
-                        <div className="flex justify-between text-[11px]">
-                          <span className="text-slate-500">Initiated:</span>
-                          <span className="text-slate-700">{formatDateTimeIST(ord.created_at)}</span>
-                        </div>
-                        <div className="flex justify-between text-[11px]">
-                          <span className="text-slate-500">UTR:</span>
-                          <span className="font-mono text-blue-600 font-bold">{ord.utr || ord.customer_utr || '—'}</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                    <p className="text-[11px] text-slate-500">
-                      💡 Check your bank passbook/statement to verify how many credits arrived before fulfilling both orders.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('transactions')}
-                      className="text-xs font-bold text-blue-600 hover:text-blue-800 inline-flex items-center gap-1 cursor-pointer shrink-0"
-                    >
-                      View in Transactions <ChevronRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-        </div>
-      )}
-
-      {/* ═════════════════════════════════════════════════════════════
-          SUB-TAB C: NOTIFICATION RAILS & EMAIL LOGS
+          SUB-TAB B: BANK NOTIFICATION LOGS
          ═════════════════════════════════════════════════════════════ */}
       {activeSubTab === 'logs' && (
         <div className="space-y-4">
-          
-          <div className="px-4 py-3 bg-blue-50 border border-blue-200 rounded-xl flex items-start gap-3">
-            <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-            <div className="text-xs text-blue-800">
-              <p className="font-bold">Zero-Middleman Automated Reconciliation</p>
-              <p className="mt-0.5 text-blue-700 text-[11px]">
-                When your customer pays via PhonePe, Google Pay, or Paytm, the money deposits immediately into your own bank account. Your bank triggers an instant credit notification (HDFC, ICICI, SBI, Axis, etc.), and our engine matches the exact amount and UTR in under 30 seconds.
-              </p>
-            </div>
-          </div>
-
-          {/* Gmail Auto-Verification Setup Card */}
-          <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs space-y-4">
-            <div className="flex items-start justify-between gap-3 flex-wrap">
-              <div>
-                <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                  <Mail className="w-4 h-4 text-blue-600" />
-                  Gmail Auto-Verification Setup
-                </h3>
-                <p className="text-[11px] text-slate-500 mt-0.5">
-                  Forward your bank credit alert emails to your dedicated cloud address for instant automatic UTR verification.
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <a
-                  href="https://mail.google.com/mail/u/0/#settings/fwdandpop"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-bold inline-flex items-center gap-1 transition-colors"
-                >
-                  <span>1. Gmail Forwarding</span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
-                <a
-                  href="https://mail.google.com/mail/u/0/#settings/filters"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-bold inline-flex items-center gap-1 transition-colors"
-                >
-                  <span>2. Gmail Filters</span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                  Your Dedicated Forwarding Address
-                </span>
-                <div className="flex items-center gap-2">
-                  <code className="flex-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 font-mono text-[11px] text-slate-800 select-all truncate">
-                    {forwardingEmail || 'Loading...'}
-                  </code>
-                  <button
-                    type="button"
-                    onClick={() => handleCopyText(forwardingEmail, 'forward_email')}
-                    className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer"
-                  >
-                    {copiedKey === 'forward_email' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                    <span>{copiedKey === 'forward_email' ? 'Copied' : 'Copy'}</span>
-                  </button>
-                </div>
-              </div>
-
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                  Filter &quot;Has the words&quot; Keywords
-                </span>
-                <div className="flex items-center gap-2">
-                  <code className="flex-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 font-mono text-[11px] text-slate-800 select-all truncate">
-                    {filterKeywords}
-                  </code>
-                  <button
-                    type="button"
-                    onClick={() => handleCopyText(filterKeywords, 'filter_words')}
-                    className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer"
-                  >
-                    {copiedKey === 'filter_words' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                    <span>{copiedKey === 'filter_words' ? 'Copied' : 'Copy'}</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between gap-3 flex-wrap pt-1 border-t border-slate-100">
-              <div className="text-[11px] text-slate-500">
-                After adding the forwarding address in Gmail, click <strong>Check Google Confirmation</strong> to grab the verification link/code.
-              </div>
-              <div className="flex items-center gap-2">
-                {capturedGmailVal ? (
-                  capturedGmailVal.startsWith('http') ? (
-                    <a
-                      href={capturedGmailVal}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold inline-flex items-center gap-1"
-                    >
-                      <span>Confirm Forwarding in Google</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => handleCopyText(capturedGmailVal.replace(/^CODE:/, ''), 'gmail_code')}
-                      className="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-mono font-bold inline-flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <span>{capturedGmailVal.replace(/^CODE:/, '')}</span>
-                      {copiedKey === 'gmail_code' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                    </button>
-                  )
-                ) : null}
-                <button
-                  type="button"
-                  onClick={handleCheckGmailCode}
-                  disabled={checkingGmail}
-                  className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                >
-                  <RefreshCw className={`w-3 h-3 ${checkingGmail ? 'animate-spin' : ''}`} />
-                  <span>{checkingGmail ? 'Checking...' : 'Check Google Confirmation'}</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
           {emailLogs.length === 0 ? (
             <div className="bg-white border border-slate-200 rounded-xl p-12 text-center shadow-xs">
               <div className="w-12 h-12 rounded-full bg-slate-100 text-slate-500 mx-auto flex items-center justify-center mb-3">
@@ -1213,324 +928,6 @@ export default function VerificationCenterRedesign({
             </div>
           )}
 
-        </div>
-      )}
-
-      {/* ═════════════════════════════════════════════════════════════
-          SUB-TAB D: CUSTOMER DISPUTES & UNCONFIRMED CLAIMS
-         ═════════════════════════════════════════════════════════════ */}
-      {activeSubTab === 'disputes' && (
-        <div className="space-y-4">
-          {/* Dispute Context Banner */}
-          <div className="px-4 py-3 bg-indigo-50/80 border border-indigo-200 rounded-xl flex items-start justify-between gap-3">
-            <div className="flex items-start gap-2.5">
-              <MessageSquare className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
-              <div className="text-xs text-indigo-900 space-y-0.5">
-                <p className="font-bold">Customer Dispute & Unconfirmed Payment Claims</p>
-                <p className="text-[11px] text-indigo-700 leading-relaxed">
-                  When a customer reports &ldquo;money debited from UPI app but order unconfirmed&rdquo;, their claim appears here with their submitted UTR. Reconcile against your direct bank statement, re-verify the order, or log an outbound refund.
-                </p>
-              </div>
-            </div>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 shrink-0">
-              Direct UPI Audit
-            </span>
-          </div>
-
-          {/* Filter Bar */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
-            <button
-              type="button"
-              onClick={() => setDisputeFilter('all')}
-              className={`px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${
-                disputeFilter === 'all'
-                  ? 'bg-slate-900 text-white shadow-xs'
-                  : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
-              }`}
-            >
-              All Cases ({disputes.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setDisputeFilter('awaiting_merchant')}
-              className={`px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${
-                disputeFilter === 'awaiting_merchant'
-                  ? 'bg-amber-600 text-white shadow-xs'
-                  : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
-              }`}
-            >
-              Awaiting Action ({disputes.filter((d) => d.status === 'awaiting_merchant').length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setDisputeFilter('open')}
-              className={`px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${
-                disputeFilter === 'open'
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
-              }`}
-            >
-              Under Review ({disputes.filter((d) => d.status === 'open').length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setDisputeFilter('resolved')}
-              className={`px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${
-                disputeFilter === 'resolved'
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
-              }`}
-            >
-              Resolved ({disputes.filter((d) => d.status === 'resolved').length})
-            </button>
-          </div>
-
-          {/* Disputes Table */}
-          {disputes.filter((d) => disputeFilter === 'all' || d.status === disputeFilter).length === 0 ? (
-            <div className="bg-white border border-slate-200 rounded-xl p-12 text-center shadow-xs">
-              <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 mx-auto flex items-center justify-center mb-3 border border-emerald-100">
-                <CheckCircle2 className="w-6 h-6 text-emerald-500" />
-              </div>
-              <h3 className="text-sm font-bold text-slate-900">0 Active Customer Disputes</h3>
-              <p className="text-xs text-slate-500 max-w-md mx-auto mt-1 leading-relaxed">
-                All direct UPI transactions are verified and reconciled. No pending customer payment claims or chargeback flags.
-              </p>
-            </div>
-          ) : (
-            <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold text-[10px]">
-                    <tr>
-                      <th className="px-4 py-3">Case ID</th>
-                      <th className="px-4 py-3">Claim Date (IST)</th>
-                      <th className="px-4 py-3">Order & Amount</th>
-                      <th className="px-4 py-3">Customer & VPA</th>
-                      <th className="px-4 py-3">Claimed UTR</th>
-                      <th className="px-4 py-3">Status</th>
-                      <th className="px-4 py-3 text-right">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {disputes
-                      .filter((d) => disputeFilter === 'all' || d.status === disputeFilter)
-                      .map((disp) => {
-                        return (
-                          <tr key={disp.id} className="hover:bg-slate-50/80 transition-colors">
-                            <td className="px-4 py-3 font-mono font-bold text-indigo-700">
-                              {disp.id}
-                            </td>
-                            <td className="px-4 py-3 text-slate-500 text-[11px] whitespace-nowrap">
-                              {formatDateTimeIST(disp.createdAt)}
-                            </td>
-                            <td className="px-4 py-3">
-                              <span className="font-mono font-bold text-slate-900 block text-xs">
-                                {formatINR(disp.amount)}
-                              </span>
-                              <span className="text-[10px] text-slate-400 font-mono">
-                                Order #{disp.orderId?.slice(0, 8)}
-                              </span>
-                            </td>
-                            <td className="px-4 py-3">
-                              <span className="font-semibold text-slate-800 block text-xs">
-                                {disp.customerName}
-                              </span>
-                              <span className="text-[10px] text-slate-500 font-mono">
-                                {disp.customerVpa}
-                              </span>
-                            </td>
-                            <td className="px-4 py-3">
-                              <div className="flex items-center gap-1.5">
-                                <span className="font-mono font-semibold text-slate-700 text-xs">
-                                  {disp.customerUtr || 'Pending UTR'}
-                                </span>
-                                {disp.customerUtr && (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleCopy(disp.customerUtr, `disp_utr_${disp.id}`)}
-                                    className="p-1 text-slate-400 hover:text-slate-600 rounded cursor-pointer"
-                                  >
-                                    {copiedKey === `disp_utr_${disp.id}` ? (
-                                      <Check className="w-3 h-3 text-emerald-600" />
-                                    ) : (
-                                      <Copy className="w-3 h-3" />
-                                    )}
-                                  </button>
-                                )}
-                              </div>
-                            </td>
-                            <td className="px-4 py-3">
-                              <span
-                                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                                  disp.status === 'awaiting_merchant'
-                                    ? 'bg-amber-100 text-amber-800'
-                                    : disp.status === 'open'
-                                    ? 'bg-blue-100 text-blue-800'
-                                    : 'bg-emerald-100 text-emerald-800'
-                                }`}
-                              >
-                                {disp.status === 'awaiting_merchant'
-                                  ? 'Awaiting Action'
-                                  : disp.status === 'open'
-                                  ? 'Under Review'
-                                  : 'Resolved'}
-                              </span>
-                            </td>
-                            <td className="px-4 py-3 text-right">
-                              <button
-                                type="button"
-                                onClick={() => setSelectedDispute(disp)}
-                                className="px-3 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-bold text-[11px] transition-colors cursor-pointer"
-                              >
-                                Review Case
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* ═════════════════════════════════════════════════════════════
-          MODAL: DISPUTE DETAIL & AUDIT TIMELINE (transitions-dev: 06-modal.md)
-         ═════════════════════════════════════════════════════════════ */}
-      {isDisputeModalMounted && activeDispute && (
-        <div 
-          className={`fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs ${disputeOverlayClass}`}
-          onClick={() => setSelectedDispute(null)}
-        >
-          <div 
-            className={`bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[92vh] overflow-y-auto ${disputeModalClass}`}
-            role="dialog"
-            aria-modal="true"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Header */}
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center border border-indigo-200 shrink-0">
-                  <MessageSquare className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-slate-900 text-base">Dispute Case #{activeDispute.id}</h3>
-                  <p className="text-xs text-slate-500">Order #{activeDispute.orderId?.slice(0, 10)} • Customer Claim Review</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedDispute(null)}
-                className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Claim Summary Card */}
-            <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl space-y-2 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold text-slate-400">Disputed Amount</span>
-                <span className="font-semibold text-slate-900 font-mono text-sm">{formatINR(selectedDispute.amount)}</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] text-slate-500">Customer Payer</span>
-                <span className="font-semibold text-slate-800">{selectedDispute.customerName} ({selectedDispute.customerPhone})</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] text-slate-500">Payer UPI VPA</span>
-                <span className="font-mono text-slate-700 font-medium">{selectedDispute.customerVpa}</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] text-slate-500">Claimed 12-Digit UTR</span>
-                <span className="font-mono font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100">
-                  {selectedDispute.customerUtr || 'N/A'}
-                </span>
-              </div>
-              <div className="pt-2 border-t border-slate-200/80">
-                <span className="text-[10px] font-bold text-slate-500 block">Customer Claim Note:</span>
-                <p className="text-slate-700 italic mt-0.5">&ldquo;{selectedDispute.claimText}&rdquo;</p>
-              </div>
-            </div>
-
-            {/* Direct UPI Reconcile Guidance */}
-            <div className="p-3 bg-amber-50/80 border border-amber-200 rounded-xl flex items-start gap-2.5 text-xs text-amber-900">
-              <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-              <div className="space-y-0.5">
-                <span className="font-bold block">Direct Bank Reconciliation Guidance</span>
-                <p className="text-[11px] text-amber-800 leading-relaxed">
-                  MyMobPay never handles escrow. Check your netbanking or UPI app statement for UTR <strong className="font-mono">{selectedDispute.customerUtr}</strong>. If received, click &ldquo;Verify &amp; Settle&rdquo;. If refunded via PhonePe/GPay, click &ldquo;Log Direct UPI Refund&rdquo;.
-                </p>
-              </div>
-            </div>
-
-            {/* Audit Timeline */}
-            <div className="space-y-2">
-              <span className="text-[11px] font-bold text-slate-700 block">
-                Dispute Lifecycle Timeline
-              </span>
-              <div className="border border-slate-200 rounded-xl p-3 bg-white space-y-2.5 text-xs">
-                {selectedDispute.timeline.map((step, idx) => (
-                  <div key={idx} className="flex items-start gap-2.5">
-                    <div className="w-2 h-2 rounded-full bg-indigo-600 mt-1.5 shrink-0" />
-                    <div>
-                      <p className="font-medium text-slate-800 text-[11px]">{step.note}</p>
-                      <span className="text-[10px] text-slate-400 font-mono">{formatDateTimeIST(step.time)}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Feedback Message */}
-            {disputeActionMsg && (
-              <div className="p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-xs font-bold flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                <span>{disputeActionMsg}</span>
-              </div>
-            )}
-
-            {/* Resolution Form / Actions */}
-            <div className="space-y-2 pt-2 border-t border-slate-100">
-              <label className="text-xs font-bold text-slate-700 block">Resolution Remarks (Audit Log)</label>
-              <input
-                type="text"
-                placeholder="e.g. Bank credit confirmed in HDFC current account"
-                value={disputeNote}
-                onChange={(e) => setDisputeNote(e.target.value)}
-                className="w-full h-9 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
-              />
-
-              <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setSelectedDispute(null)}
-                  className="px-3 py-2 text-slate-600 hover:bg-slate-100 rounded-xl text-xs font-semibold cursor-pointer"
-                >
-                  Close
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleResolveDispute(selectedDispute.id, 'refund')}
-                  className="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Log Direct Refund</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleResolveDispute(selectedDispute.id, 'settle')}
-                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>Verify &amp; Settle Order</span>
-                </button>
-              </div>
-            </div>
-          </div>
         </div>
       )}
 
