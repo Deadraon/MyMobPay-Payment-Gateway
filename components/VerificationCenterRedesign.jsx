@@ -113,6 +113,12 @@ export default function VerificationCenterRedesign({
   const [isVerifying, setIsVerifying] = useState(false);
   const [actionFeedback, setActionFeedback] = useState(null);
   const [checkingGmail, setCheckingGmail] = useState(false);
+  const [hasConfirmedGmail, setHasConfirmedGmail] = useState(() => {
+    if (typeof window !== 'undefined' && profile?.id) {
+      return Boolean(localStorage.getItem(`mmp_dismissed_gmail_${profile.id}`));
+    }
+    return false;
+  });
   const [capturedGmailVal, setCapturedGmailVal] = useState(() => {
     const val = profile?.gmail_verification_code || '';
     if (!val) return '';
@@ -123,6 +129,7 @@ export default function VerificationCenterRedesign({
     return val;
   });
 
+  const isEmailAdded = hasConfirmedGmail || emailLogs.length > 0;
   const forwardingEmail = profile?.api_key ? `${profile.api_key}@mymobpay.tech` : '';
   const filterKeywords = 'credited OR received OR UPI OR IMPS OR NEFT';
 
@@ -136,6 +143,7 @@ export default function VerificationCenterRedesign({
   const handleDismissGmailCode = async () => {
     const valToClear = capturedGmailVal;
     setCapturedGmailVal('');
+    setHasConfirmedGmail(true);
     if (typeof window !== 'undefined' && profile?.id && valToClear) {
       try {
         localStorage.setItem(`mmp_dismissed_gmail_${profile.id}`, valToClear);
@@ -590,9 +598,15 @@ export default function VerificationCenterRedesign({
       <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs space-y-4">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div>
-            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 flex-wrap">
               <Mail className="w-4 h-4 text-blue-600" />
-              Auto-Verification Setup (Gmail Forwarding)
+              <span>Auto-Verification Setup (Gmail Forwarding)</span>
+              {isEmailAdded && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                  <span>Added</span>
+                </span>
+              )}
             </h3>
             <p className="text-[11px] text-slate-500 mt-0.5">
               Forward your bank credit alert emails to your dedicated cloud address for instant automatic UTR verification.
@@ -662,7 +676,14 @@ export default function VerificationCenterRedesign({
 
         <div className="flex items-center justify-between gap-3 flex-wrap pt-1 border-t border-slate-100">
           <div className="text-[11px] text-slate-500">
-            After adding the forwarding address in Gmail, click <strong>Check Google Confirmation</strong> to grab the verification link/code.
+            {isEmailAdded && !capturedGmailVal ? (
+              <span className="text-emerald-700 font-medium inline-flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                Forwarding email added. Bank credit alerts will auto-verify incoming payments.
+              </span>
+            ) : (
+              <>After adding the forwarding address in Gmail, click <strong>Check Google Confirmation</strong> to grab the verification link/code.</>
+            )}
           </div>
           <div className="flex items-center gap-2">
             {capturedGmailVal ? (
