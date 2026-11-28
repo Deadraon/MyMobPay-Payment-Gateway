@@ -303,13 +303,29 @@ export default function PaymentLinksRedesign({
     setTimeout(() => setToastMessage(null), 3200);
   };
 
+  // Build authenticated headers using the signed-in Supabase JWT (never rely on public platform key)
+  const getPaymentLinkAuthHeaders = async (includeJson = false) => {
+    const headers = includeJson ? { 'Content-Type': 'application/json' } : {};
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.access_token) {
+        headers['Authorization'] = `Bearer ${session.access_token}`;
+        return headers;
+      }
+    } catch {}
+    if (profile?.api_key) {
+      headers['x-api-key'] = (isSandbox ? 'test_' : 'live_') + profile.api_key;
+    }
+    return headers;
+  };
+
   // Fetch database payment links
   const fetchDbLinks = async () => {
     if (!profile?.api_key && !profile?.id) return;
     try {
-      const apiKey = profile?.api_key ? (isSandbox ? 'test_' : 'live_') + profile.api_key : '';
+      const headers = await getPaymentLinkAuthHeaders(false);
       const res = await fetch('/api/payment-links?limit=100', {
-        headers: { 'x-api-key': apiKey }
+        headers
       });
       const json = await res.json();
       if (res.ok && Array.isArray(json?.data)) {
@@ -667,12 +683,10 @@ export default function PaymentLinksRedesign({
     }
 
     try {
+      const headers = await getPaymentLinkAuthHeaders(true);
       const res = await fetch('/api/payment-links', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': apiKey
-        },
+        headers,
         body: JSON.stringify({
           amount: effectiveAmount,
           title: effectivePurpose,
@@ -744,15 +758,10 @@ export default function PaymentLinksRedesign({
     if (!token) return;
     setActionLoadingId(token);
     try {
-      const apiKey = profile?.api_key
-        ? (isSandbox ? 'test_' : 'live_') + profile.api_key
-        : '';
+      const headers = await getPaymentLinkAuthHeaders(true);
       const res = await fetch('/api/payment-links/cancel', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': apiKey
-        },
+        headers,
         body: JSON.stringify({ token })
       });
       const data = await res.json();
@@ -775,15 +784,10 @@ export default function PaymentLinksRedesign({
     if (!token) return;
     setActionLoadingId(token);
     try {
-      const apiKey = profile?.api_key
-        ? (isSandbox ? 'test_' : 'live_') + profile.api_key
-        : '';
+      const headers = await getPaymentLinkAuthHeaders(true);
       const res = await fetch('/api/payment-links/regenerate', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': apiKey
-        },
+        headers,
         body: JSON.stringify({ token })
       });
       const data = await res.json();
