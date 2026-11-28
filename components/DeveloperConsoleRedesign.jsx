@@ -144,10 +144,10 @@ export default function DeveloperConsoleRedesign({
     }
   };
 
-  const activeApiKey = profile?.api_key || '677d9312-a53f-4b96-815f-53e0eee1b292';
-  const liveKeyStr = `live_${activeApiKey}`;
-  const testKeyStr = `test_${activeApiKey}`;
-  const webhookSecretStr = `whsec_${activeApiKey.slice(0, 16)}_${activeApiKey.slice(-8)}`;
+  const activeApiKey = profile?.api_key || '';
+  const liveKeyStr = activeApiKey ? `live_${activeApiKey}` : 'Loading...';
+  const testKeyStr = activeApiKey ? `test_${activeApiKey}` : 'Loading...';
+  const webhookSecretStr = activeApiKey ? `whsec_${activeApiKey.slice(0, 16)}_${activeApiKey.slice(-8)}` : 'Loading...';
 
   // Request Logs (Live/Test API telemetry, empty by default)
   const [requestLogs] = useState([]);

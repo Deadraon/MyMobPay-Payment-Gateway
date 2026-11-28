@@ -306,7 +306,7 @@ export default function SettingsRedesign({
   // UPI Account & Outlets Management State
   const [outlets, setOutlets] = useState(() => {
     try {
-      const stored = typeof window !== 'undefined' ? localStorage.getItem(`mmp_outlets_${profile?.id}`) : null;
+      const stored = (typeof window !== 'undefined' && profile?.id) ? localStorage.getItem(`mmp_outlets_${profile.id}`) : null;
       if (stored) return JSON.parse(stored);
     } catch {}
     return [
@@ -332,7 +332,7 @@ export default function SettingsRedesign({
   const { isMounted: isVpaModalMounted, modalClass: vpaModalClass, overlayClass: vpaOverlayClass } = useModalTransition(showVpaChangeModal);
   const [pendingVpaRequest, setPendingVpaRequest] = useState(() => {
     try {
-      const stored = typeof window !== 'undefined' ? localStorage.getItem(`mmp_vpa_req_${profile?.id}`) : null;
+      const stored = (typeof window !== 'undefined' && profile?.id) ? localStorage.getItem(`mmp_vpa_req_${profile.id}`) : null;
       if (stored) return JSON.parse(stored);
     } catch {}
     return null;
@@ -346,7 +346,7 @@ export default function SettingsRedesign({
   // Team members state
   const [teamMembers, setTeamMembers] = useState(() => {
     try {
-      const stored = typeof window !== 'undefined' ? localStorage.getItem(`mmp_team_${profile?.id}`) : null;
+      const stored = (typeof window !== 'undefined' && profile?.id) ? localStorage.getItem(`mmp_team_${profile.id}`) : null;
       if (stored) return JSON.parse(stored);
     } catch {}
     return [

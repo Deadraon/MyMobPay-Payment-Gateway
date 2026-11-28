@@ -116,13 +116,13 @@ export default function VerificationCenterRedesign({
   // Customer Disputes & Claims State
   const [disputes, setDisputes] = useState(() => {
     try {
-      const stored = typeof window !== 'undefined' ? localStorage.getItem(`mmp_disputes_${profile?.id}`) : null;
+      const stored = (typeof window !== 'undefined' && profile?.id) ? localStorage.getItem(`mmp_disputes_${profile.id}`) : null;
       if (stored) {
         const parsed = JSON.parse(stored);
         // Clean out any legacy mock demo disputes
         const cleaned = parsed.filter(d => d.id !== 'DISP-1042' && d.orderId !== 'ord_sample_demo_882');
-        if (cleaned.length !== parsed.length && typeof window !== 'undefined') {
-          localStorage.setItem(`mmp_disputes_${profile?.id}`, JSON.stringify(cleaned));
+        if (cleaned.length !== parsed.length && typeof window !== 'undefined' && profile?.id) {
+          localStorage.setItem(`mmp_disputes_${profile.id}`, JSON.stringify(cleaned));
         }
         return cleaned;
       }

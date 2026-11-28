@@ -3,6 +3,7 @@
 import { useEffect, useState, useMemo, useRef } from 'react';
 
 import { useRouter } from 'next/navigation';
+import dynamic from 'next/dynamic';
 
 import { supabase } from '@/lib/supabase';
 
@@ -34,7 +35,7 @@ import VerificationCenterRedesign from '@/components/VerificationCenterRedesign'
 import ReportsRedesign from '@/components/ReportsRedesign';
 import DeveloperConsoleRedesign from '@/components/DeveloperConsoleRedesign';
 import SupportHelpRedesign from '@/components/SupportHelpRedesign';
-import AdminConsole from '@/components/AdminConsole';
+const AdminConsole = dynamic(() => import('@/components/AdminConsole'), { ssr: false });
 import PlatformSubscriptionsHub from '@/components/PlatformSubscriptionsHub';
 import PremiumTierBadge from '@/components/PremiumTierBadge';
 import { isSubscriptionOrder, detectSubscriptionTier } from '@/lib/subscriptionOrders';
@@ -106,16 +107,7 @@ export default function DashboardPage() {
 
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
-
-  // Detect if logged-in user is an authorized platform administrator
-  const isAdminUser = useMemo(() => {
-    if (!user && !profile) return false;
-    const adminEmails = ['chauhankunal695@gmail.com', 'deadraon@gmail.com', 'deadraon1@gmail.com'];
-    const email = user?.email?.toLowerCase().trim();
-    const isPlatformAdminId = user?.id === 'dd45279e-7a2c-413c-9e24-24d88011b680' || profile?.id === 'dd45279e-7a2c-413c-9e24-24d88011b680';
-    const isPlatformKey = profile?.api_key === '677d9312-a53f-4b96-815f-53e0eee1b292';
-    return Boolean(isPlatformAdminId || isPlatformKey || (email && adminEmails.includes(email)));
-  }, [user, profile]);
+  const [isAdminUser, setIsAdminUser] = useState(false);
 
   const isSubExpired = useMemo(() => {
     return Boolean(
@@ -925,7 +917,25 @@ export default function DashboardPage() {
         }
 
         setUser(authUser);
-        await fetchProfile(authUser.id);
+
+        // Verify admin role server-side (never bundle admin lists into client JS)
+        let adminFlag = false;
+        try {
+          const { data: { session } } = await supabase.auth.getSession();
+          if (session?.access_token) {
+            const adminRes = await fetch('/api/auth/admin-check', {
+              headers: { Authorization: `Bearer ${session.access_token}` },
+              cache: 'no-store',
+            });
+            if (adminRes.ok) {
+              const adminJson = await adminRes.json();
+              adminFlag = Boolean(adminJson?.isAdmin);
+              setIsAdminUser(adminFlag);
+            }
+          }
+        } catch {}
+
+        await fetchProfile(authUser.id, adminFlag);
         fetchSubscriptionHistory(authUser.id);
 
         // Handle redirect from payment gateway (e.g. ?status=success&gateway_id=...)
@@ -1169,34 +1179,37 @@ export default function DashboardPage() {
     return Array.isArray(payload?.orders) ? payload.orders : [];
   };
 
-  const fetchProfile = async (userId) => {
+  const fetchProfile = async (userId, adminOverride = null) => {
 
     try {
 
       setDbError(null);
 
-      const { data, error } = await supabase
+      let data = null;
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.access_token) {
+        const syncRes = await fetch('/api/merchant/profile/sync', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${session.access_token}` },
+          cache: 'no-store',
+        });
+        if (syncRes.ok) {
+          const syncJson = await syncRes.json();
+          if (syncJson?.profile) {
+            data = syncJson.profile;
+          }
+        }
+      }
 
-        .from('merchants')
+      if (!data) {
+        const { data: fallbackData, error } = await supabase
+          .from('merchants')
+          .select('*')
+          .eq('id', userId)
+          .single();
 
-        .select('*')
-
-        .eq('id', userId)
-
-        .single();
-
-      if (error) throw error;
-
-      // Auto-fix missing api_key
-
-      if (!data.api_key) {
-
-        const newKey = generateUUID();
-
-        await supabase.from('merchants').update({ api_key: newKey }).eq('id', userId);
-
-        data.api_key = newKey;
-
+        if (error) throw error;
+        data = fallbackData;
       }
 
       // Sanitize legacy dummy ICICI seed if saved from earlier presets
@@ -1210,90 +1223,8 @@ export default function DashboardPage() {
         data.bank_ifsc = null;
       }
 
-      // Auto-expire check
-      if (data.subscription_status === 'active' && data.subscription_expires_at) {
-        const isExpired = new Date(data.subscription_expires_at) < new Date();
-        if (isExpired) {
-          data.subscription_status = 'expired';
-          data.sandbox_mode = true;
-          await supabase.from('merchants').update({ subscription_status: 'expired', sandbox_mode: true }).eq('id', userId);
-        }
-      }
-
-      // Safety auto-activation & dynamic plan synchronization from verified orders
-      const verifiedOrders = await fetchMerchantOrdersApi({
-        scope: 'subscription',
-        status: 'verified',
-        limit: 1,
-      }).catch(() => []);
-
-      if (verifiedOrders && verifiedOrders.length > 0) {
-        const ord = verifiedOrders[0];
-        const detectedTier = detectSubscriptionTier(ord);
-        const planCode = detectedTier?.id || 'growth';
-        const orderDate = new Date(ord.verified_at || ord.created_at);
-        const durationDays = (ord.amount >= 900 || ord.note?.toLowerCase().includes('annual')) ? 365 : 30;
-        const expiryDate = new Date(orderDate.getTime() + durationDays * 24 * 60 * 60 * 1000);
-
-        const currentPlanType = data.setup_progress?.plan_type;
-        const needsPlanSync = !currentPlanType || currentPlanType === 'subscription' || currentPlanType === '1month';
-
-        if (expiryDate > new Date()) {
-          const statusNeedsUpdate = data.subscription_status !== 'active';
-          if (statusNeedsUpdate || needsPlanSync) {
-            data.subscription_status = 'active';
-            data.subscription_expires_at = expiryDate.toISOString();
-            data.sandbox_mode = false;
-            const currProg = data.setup_progress || {};
-            const updatedProg = {
-              ...currProg,
-              subscription_activated_at: currProg.subscription_activated_at || orderDate.toISOString(),
-              plan_type: planCode,
-              last_payment_at: orderDate.toISOString(),
-              last_order_id: ord.id
-            };
-            data.setup_progress = updatedProg;
-            await supabase.from('merchants').update({
-              subscription_status: 'active',
-              subscription_expires_at: expiryDate.toISOString(),
-              setup_progress: updatedProg,
-              sandbox_mode: false
-            }).eq('id', userId);
-          }
-        } else if (data.subscription_status === 'active') {
-          data.subscription_status = 'expired';
-          data.subscription_expires_at = expiryDate.toISOString();
-          data.sandbox_mode = true;
-          const currProg = data.setup_progress || {};
-          const updatedProg = {
-            ...currProg,
-            plan_type: planCode,
-            last_order_id: ord.id
-          };
-          data.setup_progress = updatedProg;
-          await supabase.from('merchants').update({
-            subscription_status: 'expired',
-            subscription_expires_at: expiryDate.toISOString(),
-            sandbox_mode: true,
-            setup_progress: updatedProg
-          }).eq('id', userId);
-        }
-      }
-
-      // If subscription is expired or inactive, ensure sandbox_mode is forced to true
-      const isSubExpiredCheck = Boolean(
-        data.subscription_status !== 'active' ||
-        (data.subscription_expires_at && new Date(data.subscription_expires_at).getTime() < Date.now())
-      );
-
-      if (isSubExpiredCheck && data.sandbox_mode === false) {
-        data.sandbox_mode = true;
-        await supabase.from('merchants').update({ sandbox_mode: true }).eq('id', userId);
-      }
-
       // Guard against incomplete profile (mandatory phone & onboarding completion)
-      const adminEmails = ['chauhankunal695@gmail.com', 'deadraon@gmail.com', 'deadraon1@gmail.com'];
-      const isAdm = userId === 'dd45279e-7a2c-413c-9e24-24d88011b680' || (user?.email && adminEmails.includes(user.email.toLowerCase().trim()));
+      const isAdm = adminOverride !== null ? adminOverride : isAdminUser;
       const cleanPhone = (data?.phone_number || '').trim().replace(/\D/g, '').slice(-10);
       const hasValidPhone = cleanPhone.length === 10 && /^[6-9]\d{9}$/.test(cleanPhone) && !/^(\d)\1{9}$/.test(cleanPhone);
       const isProfileIncomplete = !isAdm && (
@@ -1327,8 +1258,7 @@ export default function DashboardPage() {
       console.error('Error fetching profile:', error);
 
       if (error.code === 'PGRST116') {
-        const adminEmails = ['chauhankunal695@gmail.com', 'deadraon@gmail.com', 'deadraon1@gmail.com'];
-        const isAdm = userId === 'dd45279e-7a2c-413c-9e24-24d88011b680' || (user?.email && adminEmails.includes(user.email.toLowerCase().trim()));
+        const isAdm = adminOverride !== null ? adminOverride : isAdminUser;
 
         // Check if user has metadata with valid onboarding data before defaulting to dummy values
         const metaBusiness = user?.user_metadata?.business_name || user?.user_metadata?.full_name || user?.user_metadata?.name || 'My Business';
@@ -1615,6 +1545,7 @@ export default function DashboardPage() {
     try {
       if (typeof window !== 'undefined') {
         sessionStorage.clear();
+        localStorage.removeItem('mmp_wa_degraded_until');
       }
     } catch (_) {}
     await supabase.auth.signOut();
@@ -2844,7 +2775,7 @@ echo "Order Created: " . $data['orderId'];
     );
   };
 
-  const isAdminMerchant = profile?.id === '677d9312-a53f-4b96-815f-53e0eee1b292' || profile?.api_key === CONFIG.platformApiKey;
+  const isAdminMerchant = isAdminUser;
 
   const isInactiveNow = profile?.subscription_status !== 'active' || isSubExpired;
 

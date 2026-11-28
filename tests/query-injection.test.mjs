@@ -101,4 +101,27 @@ test('--- PostgREST Filter & ILIKE Wildcard Injection Protection Suite ---', asy
     const adminOrdersRoute = fs.readFileSync(path.join(ROOT, 'app/api/admin/orders/route.js'), 'utf8');
     assert.ok(adminOrdersRoute.includes('export async function GET') && adminOrdersRoute.includes('verifyAdminAuth'), 'GET /api/admin/orders must verify admin auth');
   });
+
+  await t.test('7. Public platformApiKey cannot bypass merchant/admin auth and admin IDs are not in dashboard client JS', async () => {
+    const { authenticateMerchant } = await import('../lib/merchantAuth.js');
+    const { CONFIG } = await import('../lib/config.js');
+    const fakeReq = new Request('https://example.com/api/payment-links', {
+      headers: { 'x-api-key': CONFIG.platformApiKey },
+    });
+    const authRes = await authenticateMerchant(fakeReq);
+    assert.strictEqual(authRes.merchant, null, 'authenticateMerchant must reject public platformApiKey');
+    assert.strictEqual(authRes.status, 401);
+
+    const statusRoute = fs.readFileSync(path.join(ROOT, 'app/api/merchant/orders/status/route.js'), 'utf8');
+    assert.ok(statusRoute.includes('verifyAdminAuth(request)'), 'orders/status must use verifyAdminAuth');
+    assert.strictEqual(statusRoute.includes('merchant.api_key === CONFIG.platformApiKey'), false, 'orders/status must not grant admin via CONFIG.platformApiKey');
+
+    const devConsole = fs.readFileSync(path.join(ROOT, 'components/DeveloperConsoleRedesign.jsx'), 'utf8');
+    assert.strictEqual(devConsole.includes('677d9312-a53f-4b96-815f-53e0eee1b292'), false, 'DeveloperConsole must not fall back to platform key');
+
+    const dashboard = fs.readFileSync(path.join(ROOT, 'app/dashboard/page.jsx'), 'utf8');
+    assert.strictEqual(dashboard.includes('chauhankunal695@gmail.com'), false, 'dashboard must not hardcode admin emails');
+    assert.strictEqual(dashboard.includes('dd45279e-7a2c-413c-9e24-24d88011b680'), false, 'dashboard must not hardcode admin UUID');
+    assert.ok(dashboard.includes("dynamic(() => import('@/components/AdminConsole')"), 'AdminConsole must be lazy-loaded');
+  });
 });

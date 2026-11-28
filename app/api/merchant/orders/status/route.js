@@ -3,7 +3,7 @@ import { supabaseAdmin } from '@/lib/supabase';
 import { authenticateMerchant } from '@/lib/merchantAuth';
 import { triggerMerchantWebhook } from '@/lib/webhook';
 import { syncOrderVerificationToPaymentLink } from '@/lib/paymentLinks';
-import { checkAndProcessSubscription } from '@/lib/adminSettings';
+import { checkAndProcessSubscription, verifyAdminAuth, PLATFORM_ADMIN_USER_ID } from '@/lib/adminSettings';
 import { CONFIG } from '@/lib/config';
 
 /**
@@ -30,10 +30,15 @@ export async function POST(request) {
       return NextResponse.json({ error: "Invalid action. Must be 'verify', 'unpaid', 'reject', or 'refund'." }, { status: 400 });
     }
 
-    // 1. Authenticate Merchant
-    const { merchant, error: authErr, status: authStatus } = await authenticateMerchant(request, body);
-    if (authErr || !merchant) {
-      return NextResponse.json({ error: authErr || 'Unauthorized' }, { status: authStatus || 401 });
+    // 1. Authenticate Caller (Admin session/JWT OR Merchant)
+    const isAdmin = await verifyAdminAuth(request);
+    let merchant = null;
+    if (!isAdmin) {
+      const authRes = await authenticateMerchant(request, body);
+      if (authRes.error || !authRes.merchant) {
+        return NextResponse.json({ error: authRes.error || 'Unauthorized' }, { status: authRes.status || 401 });
+      }
+      merchant = authRes.merchant;
     }
 
     // 2. Fetch the target order
@@ -47,13 +52,8 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Order not found.' }, { status: 404 });
     }
 
-    // 3. Authorization check: order must belong to this merchant OR caller is platform admin
-    const isAdmin =
-      merchant.id === 'dd45279e-7a2c-413c-9e24-24d88011b680' ||
-      merchant.id === '677d9312-a53f-4b96-815f-53e0eee1b292' ||
-      merchant.api_key === CONFIG.platformApiKey;
-
-    if (order.merchant_id !== merchant.id && !isAdmin) {
+    // 3. Authorization check: order must belong to this merchant OR caller is verified platform admin
+    if (!isAdmin && order.merchant_id !== merchant?.id) {
       return NextResponse.json({ error: 'Forbidden: You do not own this order.' }, { status: 403 });
     }
 
@@ -68,7 +68,7 @@ export async function POST(request) {
           order.note.includes('Autopay_Setup')
         )) ||
         order.merchant_id === '677d9312-a53f-4b96-815f-53e0eee1b292' ||
-        order.merchant_id === 'dd45279e-7a2c-413c-9e24-24d88011b680'
+        order.merchant_id === PLATFORM_ADMIN_USER_ID
       );
 
       if (isSubscriptionOrder && !isAdmin) {
@@ -113,7 +113,7 @@ export async function POST(request) {
 
       // Check subscription if subscription order
       try {
-        await checkAndProcessSubscription(updatedOrder, merchant.api_key);
+        await checkAndProcessSubscription(updatedOrder, merchant?.api_key || '');
       } catch (subErr) {
         console.error('Subscription check error on manual verify:', subErr);
       }

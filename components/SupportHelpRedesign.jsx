@@ -36,12 +36,12 @@ export default function SupportHelpRedesign({
   // Tickets History
   const [tickets, setTickets] = useState(() => {
     try {
-      const stored = typeof window !== 'undefined' ? localStorage.getItem(`mmp_tickets_${profile?.id}`) : null;
+      const stored = (typeof window !== 'undefined' && profile?.id) ? localStorage.getItem(`mmp_tickets_${profile.id}`) : null;
       if (stored) {
         const parsed = JSON.parse(stored);
         const cleaned = parsed.filter(t => t.id !== 'TICK-9021');
-        if (cleaned.length !== parsed.length && typeof window !== 'undefined') {
-          localStorage.setItem(`mmp_tickets_${profile?.id}`, JSON.stringify(cleaned));
+        if (cleaned.length !== parsed.length && typeof window !== 'undefined' && profile?.id) {
+          localStorage.setItem(`mmp_tickets_${profile.id}`, JSON.stringify(cleaned));
         }
         return cleaned;
       }

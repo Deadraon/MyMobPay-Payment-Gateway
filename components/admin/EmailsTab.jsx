@@ -377,9 +377,9 @@ export default function EmailsTab({ showToast, getAuthHeaders, merchants = [] })
   // Quick button: Send Test to Admin
   const handleSetSendToMe = () => {
     setRecipientMode('custom');
-    setCustomEmail('chauhankunal695@gmail.com');
-    setRecipientName('Kunal Chauhan (Admin)');
-    if (showToast) showToast('Test recipient set to chauhankunal695@gmail.com', 'info');
+    setCustomEmail('');
+    setRecipientName('Admin Test Recipient');
+    if (showToast) showToast('Enter your admin email address to send a test', 'info');
   };
 
   // Merchants with valid email list

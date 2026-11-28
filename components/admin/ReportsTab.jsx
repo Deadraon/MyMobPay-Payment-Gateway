@@ -17,7 +17,7 @@ import {
 export default function ReportsTab({ showToast, getAuthHeaders }) {
   const [downloadingType, setDownloadingType] = useState(null);
   const [scheduledFrequency, setScheduledFrequency] = useState('weekly');
-  const [recipientEmail, setRecipientEmail] = useState('chauhankunal695@gmail.com');
+  const [recipientEmail, setRecipientEmail] = useState('');
 
   const handleDownload = async (type, filename) => {
     setDownloadingType(type);

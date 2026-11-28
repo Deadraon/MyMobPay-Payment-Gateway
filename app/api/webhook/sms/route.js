@@ -36,14 +36,16 @@ export async function POST(request) {
     
     let merchant = null;
     let isAuthorized = false;
+    let hasValidWebhookSecret = false;
 
     // Check if the global secret is provided (timing-safe)
-    if (secret && safeCompare(secret, validSecret)) {
+    if (secret && validSecret && safeCompare(secret, validSecret)) {
       isAuthorized = true;
+      hasValidWebhookSecret = true;
     }
 
-    // Authenticate merchant using api_key if provided (supports SHA-256 hashed API key)
-    if (apiKey) {
+    // Authenticate merchant using private api_key if provided (never accept public platformApiKey alone)
+    if (apiKey && apiKey.replace(/^(test_|live_)/, '') !== CONFIG.platformApiKey) {
       const found = await findMerchantByApiKey(apiKey, 'id, subscription_status, subscription_expires_at');
       if (found) {
         merchant = found;
@@ -52,7 +54,7 @@ export async function POST(request) {
     }
 
     // Fallback: Check if the 'secret' sent is actually a merchant's private API Key
-    if (!merchant && secret && secret !== validSecret) {
+    if (!merchant && secret && secret !== validSecret && secret.replace(/^(test_|live_)/, '') !== CONFIG.platformApiKey) {
       const found = await findMerchantByApiKey(secret, 'id, subscription_status, subscription_expires_at');
       if (found) {
         merchant = found;
@@ -71,7 +73,7 @@ export async function POST(request) {
               isSubActive = false;
           }
        }
-       const isAdminMerchant = merchant.id === '677d9312-a53f-4b96-815f-53e0eee1b292' || merchant.id === 'dd45279e-7a2c-413c-9e24-24d88011b680' || apiKey === CONFIG.platformApiKey || secret === CONFIG.platformApiKey;
+       const isAdminMerchant = hasValidWebhookSecret || merchant.id === 'dd45279e-7a2c-413c-9e24-24d88011b680';
        if (!isSubActive && !isAdminMerchant) {
          return NextResponse.json({ error: 'Merchant subscription is inactive or expired' }, { status: 403 });
        }
@@ -94,7 +96,7 @@ export async function POST(request) {
 
     const { amount, utr } = parsed;
 
-    const isPlatformReceiver = merchant ? (merchant.id === '677d9312-a53f-4b96-815f-53e0eee1b292' || merchant.id === 'dd45279e-7a2c-413c-9e24-24d88011b680' || apiKey === CONFIG.platformApiKey || secret === CONFIG.platformApiKey) : false;
+    const isPlatformReceiver = hasValidWebhookSecret || (merchant ? merchant.id === 'dd45279e-7a2c-413c-9e24-24d88011b680' : false);
 
     let matchedOrder = null;
 
