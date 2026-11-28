@@ -492,6 +492,7 @@ function PayPageContent() {
 
   /* ── Load merchant branding ── */
   useEffect(() => {
+    if (hasToken) return;
     const key = (paramApiKey || CONFIG.platformApiKey || '').replace(/^(test_|live_)/, '');
     if (!key) return;
 
@@ -729,32 +730,6 @@ function PayPageContent() {
           }
 
           if (!isMounted) return;
-
-          // Real-time server-side pre-flight check:
-          // Check if this finalOrderId has already been paid/verified BEFORE opening vPay!
-          if (finalOrderId) {
-            try {
-              const orderCheck = await fetch(`/api/orders?id=${encodeURIComponent(finalOrderId)}&_t=${Date.now()}`, {
-                cache: 'no-store',
-                headers: { 'Cache-Control': 'no-cache, no-store' }
-              });
-              if (orderCheck.ok) {
-                const ocData = await orderCheck.json();
-                if (ocData && (ocData.status === 'verified' || ocData.status === 'completed' || ocData.status === 'paid')) {
-                  if (!isMounted) return;
-                  setPaidOrderData({
-                    amount: ocData.amount || finalAmount,
-                    orderId: finalOrderId,
-                    verified_at: ocData.verified_at,
-                    title: data.title,
-                    merchant_name: data.merchant_name
-                  });
-                  setCurView('vPaidExpired');
-                  return;
-                }
-              }
-            } catch {}
-          }
 
           setOrderId(finalOrderId || routeToken);
           setOrderAmount(finalAmount);
