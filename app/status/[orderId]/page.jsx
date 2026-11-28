@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { supabase } from '@/lib/supabase';
 import { formatRefId } from '@/lib/orderId';
 import {
   CheckCircle, XCircle, Loader2, IndianRupee,
@@ -109,37 +108,25 @@ export default function StatusPage() {
     const fetchOrder = async () => {
       try {
         let data = null;
-        let dbErr = null;
-        const res1 = await supabase.from('orders').select('*').eq('id', orderId).maybeSingle();
-        if (res1.data) {
-          data = res1.data;
-        } else {
-          const res2 = await supabase.from('orders').select('*').ilike('id', orderId).maybeSingle();
-          if (res2.data) {
-            data = res2.data;
-          } else if (rawOrderId && rawOrderId !== orderId) {
-            const res3 = await supabase.from('orders').select('*').ilike('id', rawOrderId).maybeSingle();
-            data = res3.data;
-            dbErr = res3.error;
-          } else {
-            dbErr = res1.error;
-          }
+        let res = await fetch(`/api/orders?id=${encodeURIComponent(orderId)}`, { cache: 'no-store' });
+        if (!res.ok && rawOrderId && rawOrderId !== orderId) {
+          res = await fetch(`/api/orders?id=${encodeURIComponent(rawOrderId)}`, { cache: 'no-store' });
         }
 
-        if (!data) throw dbErr || new Error('Not found');
+        if (!res.ok) {
+          throw new Error('Not found');
+        }
+
+        data = await res.json();
+        if (!data || !data.orderId) {
+          throw new Error('Not found');
+        }
+
         setOrder(data);
-        setError('');
-
-        if (data?.merchant_id) {
-          supabase
-            .from('merchants')
-            .select('business_name, webhook_url')
-            .eq('id', data.merchant_id)
-            .single()
-            .then(({ data: mData }) => {
-              if (mData) setMerchant(mData);
-            });
+        if (data.merchant) {
+          setMerchant(data.merchant);
         }
+        setError('');
       } catch {
         setError('Could not locate this transaction.');
       } finally {

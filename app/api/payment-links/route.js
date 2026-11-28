@@ -15,6 +15,7 @@ import {
   EXPIRY_LIMITS,
   transitionLinkToPaid
 } from '@/lib/paymentLinks';
+import { sanitizeOrIlikeTerm } from '@/lib/querySanitize';
 
 /**
  * POST /api/payment-links
@@ -262,7 +263,10 @@ export async function GET(request) {
     }
 
     if (searchQuery) {
-      query = query.or(`token.ilike.%${searchQuery}%,title.ilike.%${searchQuery}%,customer_name.ilike.%${searchQuery}%,customer_phone.ilike.%${searchQuery}%`);
+      const safeSearch = sanitizeOrIlikeTerm(searchQuery);
+      if (safeSearch) {
+        query = query.or(`token.ilike.%${safeSearch}%,title.ilike.%${safeSearch}%,customer_name.ilike.%${safeSearch}%,customer_phone.ilike.%${safeSearch}%`);
+      }
     }
 
     const { data: links, count, error } = await query;

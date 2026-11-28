@@ -5,6 +5,7 @@ import { triggerMerchantWebhook } from '@/lib/webhook';
 import { checkAndProcessSubscription } from '@/lib/adminSettings';
 import { syncOrderVerificationToPaymentLink } from '@/lib/paymentLinks';
 import { generateOrderId } from '@/lib/orderId';
+import { escapeIlike, isValidUtrFormat } from '@/lib/querySanitize';
 
 export async function POST(request) {
   try {
@@ -24,7 +25,7 @@ export async function POST(request) {
     }
 
     const cleanUtr = String(utr).trim();
-    if (cleanUtr.length < 8 || cleanUtr.length > 35) {
+    if (!isValidUtrFormat(cleanUtr)) {
       return NextResponse.json({ error: 'Invalid UTR format. Please enter a valid 10-16 digit bank reference or UTR.' }, { status: 400 });
     }
 
@@ -45,7 +46,7 @@ export async function POST(request) {
       const { data: ordByRef } = await supabaseAdmin
         .from('orders')
         .select('id, amount, status, merchant_id, mode, note, external_ref')
-        .ilike('external_ref', cleanId)
+        .ilike('external_ref', escapeIlike(cleanId))
         .order('created_at', { ascending: false })
         .limit(1)
         .maybeSingle();
@@ -146,10 +147,11 @@ export async function POST(request) {
 
     // 3. Check for matching bank credit in email_logs with strict amount verification
     let isBankConfirmed = false;
+    const escapedUtr = escapeIlike(cleanUtr);
     let emailQuery = supabaseAdmin
       .from('email_logs')
       .select('*')
-      .ilike('body_snippet', `%${cleanUtr}%`);
+      .ilike('body_snippet', `%${escapedUtr}%`);
 
     if (order.merchant_id) {
       emailQuery = emailQuery.eq('merchant_id', order.merchant_id);
@@ -186,7 +188,7 @@ export async function POST(request) {
       let smsQuery = supabaseAdmin
         .from('sms_logs')
         .select('*')
-        .ilike('message', `%${cleanUtr}%`);
+        .ilike('message', `%${escapedUtr}%`);
 
       if (order.merchant_id) {
         smsQuery = smsQuery.eq('merchant_id', order.merchant_id);

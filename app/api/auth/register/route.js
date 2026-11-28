@@ -4,6 +4,7 @@ import { sendWelcomeEmail, sendAdminNewSignupNotification } from '@/lib/mailer';
 import { formatMerchantId } from '@/lib/merchantId';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 import { validateStrongPassword } from '@/lib/passwordValidation';
+import { escapeIlike } from '@/lib/querySanitize';
 
 export async function POST(req) {
   // Rate limit: max 10 register attempts per IP per minute
@@ -150,7 +151,7 @@ export async function POST(req) {
     const { data: upiConflict } = await supabaseAdmin
       .from('merchants')
       .select('id')
-      .ilike('upi_id', finalUpiId)
+      .ilike('upi_id', escapeIlike(finalUpiId))
       .neq('upi_id', 'pending@upi')
       .neq('id', existingUser.id)
       .limit(1)

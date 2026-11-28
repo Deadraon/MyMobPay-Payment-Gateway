@@ -4,6 +4,7 @@ import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 import { triggerMerchantWebhook } from '@/lib/webhook';
 import { checkAndProcessSubscription } from '@/lib/adminSettings';
 import { syncOrderVerificationToPaymentLink } from '@/lib/paymentLinks';
+import { escapeIlike, isValidUtrFormat } from '@/lib/querySanitize';
 
 export async function POST(request) {
   try {
@@ -81,7 +82,7 @@ export async function POST(request) {
     const cleanCustomerUtr = order.customer_utr ? String(order.customer_utr).trim() : null;
 
     // Check if any recent email matches customer UTR with matching amount
-    if (cleanCustomerUtr && cleanCustomerUtr.length >= 8) {
+    if (cleanCustomerUtr && isValidUtrFormat(cleanCustomerUtr)) {
       // Duplicate UTR check across already verified orders
       const { data: existingVerified } = await supabaseAdmin
         .from('orders')
@@ -95,7 +96,7 @@ export async function POST(request) {
         let emailQuery = supabaseAdmin
           .from('email_logs')
           .select('*')
-          .ilike('body_snippet', `%${cleanCustomerUtr}%`);
+          .ilike('body_snippet', `%${escapeIlike(cleanCustomerUtr)}%`);
 
         if (order.merchant_id) {
           emailQuery = emailQuery.eq('merchant_id', order.merchant_id);

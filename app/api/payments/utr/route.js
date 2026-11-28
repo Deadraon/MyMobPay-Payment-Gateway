@@ -3,6 +3,7 @@ import { supabaseAdmin } from '@/lib/supabase';
 import { triggerMerchantWebhook } from '@/lib/webhook';
 import { checkAndProcessSubscription } from '@/lib/adminSettings';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
+import { escapeIlike } from '@/lib/querySanitize';
 
 export async function POST(request) {
   try {
@@ -87,10 +88,11 @@ export async function POST(request) {
     const integerAmt = Math.floor(orderAmt).toString();
 
     // Check bank email notifications
+    const escapedUtr = escapeIlike(cleanUtr);
     let emailQuery = supabaseAdmin
       .from('email_logs')
       .select('*')
-      .ilike('body_snippet', `%${cleanUtr}%`);
+      .ilike('body_snippet', `%${escapedUtr}%`);
 
     if (order.merchant_id) {
       emailQuery = emailQuery.eq('merchant_id', order.merchant_id);
@@ -125,7 +127,7 @@ export async function POST(request) {
       let smsQuery = supabaseAdmin
         .from('sms_logs')
         .select('*')
-        .ilike('message', `%${cleanUtr}%`);
+        .ilike('message', `%${escapedUtr}%`);
 
       if (order.merchant_id) {
         smsQuery = smsQuery.eq('merchant_id', order.merchant_id);

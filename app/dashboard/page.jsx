@@ -1150,6 +1150,25 @@ export default function DashboardPage() {
 
   };
 
+  const fetchMerchantOrdersApi = async (params = {}) => {
+    const { data: { session } } = await supabase.auth.getSession();
+    const token = session?.access_token;
+    if (!token) return [];
+    const qs = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== '') qs.set(k, String(v));
+    });
+    const res = await fetch(`/api/merchant/orders?${qs.toString()}`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: 'no-store',
+    });
+    if (!res.ok) {
+      throw new Error(`Orders API HTTP ${res.status}`);
+    }
+    const payload = await res.json();
+    return Array.isArray(payload?.orders) ? payload.orders : [];
+  };
+
   const fetchProfile = async (userId) => {
 
     try {
@@ -1202,13 +1221,11 @@ export default function DashboardPage() {
       }
 
       // Safety auto-activation & dynamic plan synchronization from verified orders
-      const { data: verifiedOrders } = await supabase
-        .from('orders')
-        .select('*')
-        .eq('external_ref', userId)
-        .eq('status', 'verified')
-        .order('created_at', { ascending: false })
-        .limit(1);
+      const verifiedOrders = await fetchMerchantOrdersApi({
+        scope: 'subscription',
+        status: 'verified',
+        limit: 1,
+      }).catch(() => []);
 
       if (verifiedOrders && verifiedOrders.length > 0) {
         const ord = verifiedOrders[0];
@@ -1384,19 +1401,9 @@ export default function DashboardPage() {
 
     try {
 
-      const { data, error } = await supabase
+      const data = await fetchMerchantOrdersApi({ scope: 'merchant' });
 
-        .from('orders')
-
-        .select('*')
-
-        .eq('merchant_id', userId)
-
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-
-      setOrders(data || []);
+      setOrders(data);
 
     } catch (err) {
 
@@ -1486,19 +1493,9 @@ export default function DashboardPage() {
 
     try {
 
-      const { data, error } = await supabase
+      const data = await fetchMerchantOrdersApi({ scope: 'subscription' });
 
-        .from('orders')
-
-        .select('*')
-
-        .eq('external_ref', userId)
-
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-
-      setHistoryOrders(data || []);
+      setHistoryOrders(data);
 
     } catch (err) {
 

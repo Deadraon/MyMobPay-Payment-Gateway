@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
+import { escapeIlike } from '@/lib/querySanitize';
 
 /**
  * POST /api/auth/check-details
@@ -105,7 +106,7 @@ export async function POST(req) {
         let upiQuery = supabaseAdmin
           .from('merchants')
           .select('id, upi_id, business_name')
-          .ilike('upi_id', cleanUpi)
+          .ilike('upi_id', escapeIlike(cleanUpi))
           .neq('upi_id', 'pending@upi');
 
         if (userId) {

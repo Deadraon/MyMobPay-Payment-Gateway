@@ -243,14 +243,21 @@ export default function ConsoleActivationPaywall({
 
         // Check for any pending order created in the last 30 minutes
         const thirtyMinsAgo = new Date(Date.now() - 30 * 60 * 1000).toISOString();
-        const { data: recentOrder } = await supabase
-          .from('orders')
-          .select('id, amount, status, created_at')
-          .eq('external_ref', merchantUid)
-          .gte('created_at', thirtyMinsAgo)
-          .order('created_at', { ascending: false })
-          .limit(1)
-          .maybeSingle();
+        let recentOrder = null;
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session?.access_token) {
+          const ordRes = await fetch(
+            `/api/merchant/orders?scope=subscription&since=${encodeURIComponent(thirtyMinsAgo)}&limit=1`,
+            {
+              headers: { Authorization: `Bearer ${session.access_token}` },
+              cache: 'no-store',
+            }
+          );
+          if (ordRes.ok) {
+            const ordData = await ordRes.json();
+            recentOrder = ordData?.orders?.[0] || null;
+          }
+        }
 
         if (recentOrder && recentOrder.status === 'pending') {
           setStatusMsg(`Payment for Order ${recentOrder.id} is pending bank confirmation. Please wait for bank sync or enter UTR on checkout.`);

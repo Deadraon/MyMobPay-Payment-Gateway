@@ -11,6 +11,7 @@ import { generateOrderId } from '@/lib/orderId';
 import { findMerchantByApiKey } from '@/lib/merchantAuth';
 import { syncOrderVerificationToPaymentLink } from '@/lib/paymentLinks';
 import { isSubscriptionOrder } from '@/lib/subscriptionOrders';
+import { escapeIlike, sanitizePostgrestValue } from '@/lib/querySanitize';
 
 export async function POST(request) {
   try {
@@ -103,7 +104,7 @@ export async function POST(request) {
         .from('orders')
         .select('*')
         .eq('merchant_id', merchant.id)
-        .ilike('external_ref', cleanRef)
+        .ilike('external_ref', escapeIlike(cleanRef))
         .order('created_at', { ascending: false });
 
       if (existingOrders && existingOrders.length > 0) {
@@ -130,12 +131,14 @@ export async function POST(request) {
         }
 
         // Check if matching payment link is expired
-        const plToken = cleanRef.split(':')[0];
-        const { data: pl } = await supabaseAdmin
-          .from('payment_links')
-          .select('status, expires_at')
-          .or(`token.eq.${plToken},metadata->>custom_ref.eq.${plToken}`)
-          .maybeSingle();
+        const plToken = sanitizePostgrestValue(cleanRef.split(':')[0]);
+        const { data: pl } = plToken
+          ? await supabaseAdmin
+              .from('payment_links')
+              .select('status, expires_at')
+              .or(`token.eq.${plToken},metadata->>custom_ref.eq.${plToken}`)
+              .maybeSingle()
+          : { data: null };
 
         if (pl) {
           const isPlExpired = pl.status === 'expired' || pl.status === 'cancelled' ||
@@ -171,7 +174,7 @@ export async function POST(request) {
         .from('orders')
         .select('*')
         .eq('merchant_id', merchant.id)
-        .ilike('external_ref', cleanRef)
+        .ilike('external_ref', escapeIlike(cleanRef))
         .eq('status', 'pending')
         .order('created_at', { ascending: false })
         .limit(1);
@@ -283,9 +286,10 @@ export async function GET(request) {
     const cleanId = rawId.trim().replace(/^[-#]+/, '');
 
     let order = null;
+    const orderSelectFields = 'id, amount, status, note, method, customer_name, created_at, verified_at, mode, utr, merchant_id, project, callback_url, external_ref';
     const res1 = await supabaseAdmin
       .from('orders')
-      .select('id, amount, status, note, created_at, verified_at, mode, utr, merchant_id, project, callback_url, external_ref')
+      .select(orderSelectFields)
       .eq('id', cleanId)
       .maybeSingle();
 
@@ -295,8 +299,8 @@ export async function GET(request) {
       // Case-insensitive fallback lookup by ID
       const res2 = await supabaseAdmin
         .from('orders')
-        .select('id, amount, status, note, created_at, verified_at, mode, utr, merchant_id, project, callback_url, external_ref')
-        .ilike('id', cleanId)
+        .select(orderSelectFields)
+        .ilike('id', escapeIlike(cleanId))
         .maybeSingle();
 
       if (res2.data) {
@@ -305,8 +309,8 @@ export async function GET(request) {
         // Fallback lookup by external_ref (e.g. pl_h5x982jz)
         const res3 = await supabaseAdmin
           .from('orders')
-          .select('id, amount, status, note, created_at, verified_at, mode, utr, merchant_id, project, callback_url, external_ref')
-          .ilike('external_ref', cleanId)
+          .select(orderSelectFields)
+          .ilike('external_ref', escapeIlike(cleanId))
           .order('created_at', { ascending: false })
           .limit(1)
           .maybeSingle();
@@ -323,7 +327,7 @@ export async function GET(request) {
           if (pl?.order_id) {
             const { data: plOrder } = await supabaseAdmin
               .from('orders')
-              .select('id, amount, status, note, created_at, verified_at, mode, utr, merchant_id, project, callback_url, external_ref')
+              .select(orderSelectFields)
               .eq('id', pl.order_id)
               .maybeSingle();
             if (plOrder) {
@@ -353,12 +357,14 @@ export async function GET(request) {
 
     // ── Check matching payment link status if external_ref is linked ──
     if (order.external_ref && order.status === 'pending') {
-      const cleanRef = order.external_ref.split(':')[0];
-      const { data: pl } = await supabaseAdmin
-        .from('payment_links')
-        .select('status, expires_at')
-        .or(`token.eq.${cleanRef},metadata->>custom_ref.eq.${cleanRef}`)
-        .maybeSingle();
+      const cleanRef = sanitizePostgrestValue(order.external_ref.split(':')[0]);
+      const { data: pl } = cleanRef
+        ? await supabaseAdmin
+            .from('payment_links')
+            .select('status, expires_at')
+            .or(`token.eq.${cleanRef},metadata->>custom_ref.eq.${cleanRef}`)
+            .maybeSingle()
+        : { data: null };
 
       if (pl) {
         const isPlExpired = pl.status === 'expired' || pl.status === 'cancelled' ||
@@ -420,10 +426,13 @@ export async function GET(request) {
     }
 
     return NextResponse.json({ 
+      id: order.id,
       orderId: order.id, 
       amount: order.amount, 
       status: order.status, 
       note: order.note,
+      method: order.method,
+      customer_name: order.customer_name,
       mode: isSub ? 'live' : order.mode,
       utr: order.utr,
       project: order.project,

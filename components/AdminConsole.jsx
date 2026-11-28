@@ -123,22 +123,6 @@ export default function AdminConsole({ user, profile, onBackToMerchant }) {
     setTimeout(() => setToast(null), 4000);
   }, []);
 
-  // ── Data Fetching Logic ───────────────────────────────────────────
-  const fetchAllOrders = useCallback(async () => {
-    try {
-      const { data, error } = await supabase
-        .from('orders')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-      setOrders(data || []);
-    } catch (err) {
-      console.error('Error fetching admin orders:', err);
-      showToast('Failed to load transaction ledger', 'error');
-    }
-  }, [showToast]);
-
   // Centralized Admin Authentication Headers Builder
   const getAuthHeaders = useCallback(async () => {
     const headers = {};
@@ -183,6 +167,20 @@ export default function AdminConsole({ user, profile, onBackToMerchant }) {
 
     return headers;
   }, []);
+
+  // ── Data Fetching Logic ───────────────────────────────────────────
+  const fetchAllOrders = useCallback(async () => {
+    try {
+      const headers = await getAuthHeaders();
+      const res = await fetch('/api/admin/orders', { headers, cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      setOrders(data.orders || []);
+    } catch (err) {
+      console.error('Error fetching admin orders:', err);
+      showToast('Failed to load transaction ledger', 'error');
+    }
+  }, [getAuthHeaders, showToast]);
 
   const fetchMerchantsData = useCallback(async () => {
     try {

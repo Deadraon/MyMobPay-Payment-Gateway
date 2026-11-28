@@ -5,6 +5,30 @@ import { verifyAdminAuth, checkAndProcessSubscription } from '@/lib/adminSetting
 import { logAdminAction } from '@/lib/adminAudit';
 import { hasPermission, PERMISSIONS } from '@/lib/adminRbac';
 
+export async function GET(request) {
+  try {
+    const isAuthorized = await verifyAdminAuth(request);
+    if (!isAuthorized) {
+      return NextResponse.json({ error: 'Unauthorized: Access Denied' }, { status: 401 });
+    }
+
+    const { data, error } = await supabaseAdmin
+      .from('orders')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('Error fetching admin orders:', error);
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    return NextResponse.json({ orders: data || [] });
+  } catch (err) {
+    console.error('API admin orders GET error:', err);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  }
+}
+
 export async function POST(request) {
   try {
     const body = await request.json();

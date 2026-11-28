@@ -3,6 +3,7 @@ import { supabaseAdmin, supabase } from '@/lib/supabase';
 import { sendOtpEmail, sendMagicLinkEmail, isSmtpConfigured } from '@/lib/mailer';
 import { resolveMerchantIdentifier } from '@/lib/resolveIdentifier';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
+import { escapeIlike } from '@/lib/querySanitize';
 
 export async function POST(req) {
   // VULN-06 fix: Rate limit — max 5 OTP sends per IP per minute
@@ -83,7 +84,7 @@ export async function POST(req) {
           const { data: prof } = await supabaseAdmin
             .from('merchants')
             .select('owner_name, business_name')
-            .ilike('email', cleanEmail)
+            .ilike('email', escapeIlike(cleanEmail))
             .maybeSingle();
           recipientName = prof?.owner_name || prof?.business_name || '';
         } catch (e) {
