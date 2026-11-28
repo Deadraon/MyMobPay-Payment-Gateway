@@ -2,10 +2,19 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 export const fetchCache = 'force-no-store';
 
+import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase';
 import { processExpiredPaymentLinks } from '@/lib/paymentLinks';
 import { processPendingWebhookRetries } from '@/lib/webhook';
+
+function safeBearerMatch(authHeader, secret) {
+  if (!authHeader || !secret) return false;
+  const expected = `Bearer ${secret}`;
+  const a = Buffer.from(authHeader);
+  const b = Buffer.from(expected);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
 
 /**
  * GET /api/cron/expire-links
@@ -18,11 +27,11 @@ import { processPendingWebhookRetries } from '@/lib/webhook';
  */
 export async function GET(request) {
   try {
-    // 1. Verify cron secret if configured
+    // 1. Fail closed: require CRON_SECRET to be configured and matched
     const cronSecret = process.env.CRON_SECRET;
     const authHeader = request.headers.get('authorization');
 
-    if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
+    if (!safeBearerMatch(authHeader, cronSecret)) {
       return NextResponse.json({ error: 'Unauthorized: Invalid cron secret' }, { status: 401 });
     }
 

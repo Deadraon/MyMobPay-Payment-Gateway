@@ -3,6 +3,8 @@ import { supabaseAdmin } from '@/lib/supabase';
 import { sendMonthlyStatementEmail } from '@/lib/mailer';
 import { resolveMerchantIdToUuid, formatMerchantId } from '@/lib/merchantId';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
+import { authenticateMerchant } from '@/lib/merchantAuth';
+import { verifyAdminAuth } from '@/lib/adminSettings';
 
 export async function POST(req) {
   try {
@@ -15,7 +17,17 @@ export async function POST(req) {
       );
     }
 
-    const body = await req.json();
+    const body = await req.json().catch(() => ({}));
+    const isAdmin = await verifyAdminAuth(req);
+    let authedMerchant = null;
+    if (!isAdmin) {
+      const authRes = await authenticateMerchant(req, body);
+      if (authRes.error || !authRes.merchant) {
+        return NextResponse.json({ error: authRes.error || 'Unauthorized' }, { status: authRes.status || 401 });
+      }
+      authedMerchant = authRes.merchant;
+    }
+
     const {
       merchantId,
       month,
@@ -23,11 +35,16 @@ export async function POST(req) {
       toEmail
     } = body;
 
-    if (!merchantId) {
+    const requestedId = merchantId || authedMerchant?.id;
+    if (!requestedId) {
       return NextResponse.json({ error: 'Merchant ID is required.' }, { status: 400 });
     }
 
-    const actualMerchantId = (await resolveMerchantIdToUuid(merchantId)) || merchantId;
+    const actualMerchantId = (await resolveMerchantIdToUuid(requestedId)) || requestedId;
+
+    if (!isAdmin && authedMerchant && actualMerchantId !== authedMerchant.id) {
+      return NextResponse.json({ error: 'Forbidden: You can only request statements for your own account.' }, { status: 403 });
+    }
 
     // 1. Fetch merchant details
     const { data: merchant, error: fetchErr } = await supabaseAdmin
@@ -40,8 +57,8 @@ export async function POST(req) {
       return NextResponse.json({ error: 'Merchant account not found.' }, { status: 404 });
     }
 
-    // 2. Resolve recipient email
-    let recipientEmail = toEmail || '';
+    // 2. Resolve recipient email (non-admin callers can only send to their own verified Auth email)
+    let recipientEmail = isAdmin ? (toEmail || '') : '';
     if (!recipientEmail) {
       try {
         const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(actualMerchantId);

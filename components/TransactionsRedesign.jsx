@@ -422,14 +422,18 @@ export default function TransactionsRedesign({
     }
     setEmailingStatement(true);
     try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const headers = { 'Content-Type': 'application/json' };
+      if (session?.access_token) {
+        headers['Authorization'] = `Bearer ${session.access_token}`;
+      }
       const res = await fetch('/api/merchant/statement/email', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           merchantId: profile.id,
           month: new Date().getMonth() + 1,
           year: new Date().getFullYear(),
-          toEmail: profile.email || '',
         })
       });
       const data = await res.json();

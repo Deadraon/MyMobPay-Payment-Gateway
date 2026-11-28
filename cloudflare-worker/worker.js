@@ -85,12 +85,17 @@ export default {
 
       console.log(`🚀 Forwarding email for API Key [${apiKey}] to ${apiUrl}`);
 
+      const headers = {
+        'Content-Type': 'application/json',
+        'x-cloudflare-email-routing': 'true'
+      };
+      if (env.WEBHOOK_SECRET) {
+        headers['x-webhook-secret'] = env.WEBHOOK_SECRET;
+      }
+
       const response = await fetch(apiUrl, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-cloudflare-email-routing': 'true'
-        },
+        headers,
         body: JSON.stringify({
           api_key: apiKey,
           from: message.from,

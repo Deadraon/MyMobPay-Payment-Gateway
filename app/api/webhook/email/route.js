@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase';
 import { parseTransactionText } from '@/lib/parseSms';
@@ -8,6 +9,13 @@ import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 import { resolveMerchantIdToUuid } from '@/lib/merchantId';
 import { generateOrderId } from '@/lib/orderId';
 import { findMerchantByApiKey } from '@/lib/merchantAuth';
+
+function safeCompare(a, b) {
+  if (!a || !b || typeof a !== 'string' || typeof b !== 'string') return false;
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  return bufA.length === bufB.length && crypto.timingSafeEqual(bufA, bufB);
+}
 
 export async function POST(request) {
   try {
@@ -22,6 +30,15 @@ export async function POST(request) {
 
     if (!api_key || !emailBody) {
       return NextResponse.json({ error: 'Missing API key or email body' }, { status: 400 });
+    }
+
+    // Optional shared secret enforcement between Cloudflare Worker and Next.js backend
+    const cfEmailSecret = process.env.CLOUDFLARE_EMAIL_WEBHOOK_SECRET;
+    if (cfEmailSecret) {
+      const providedSecret = request.headers.get('x-webhook-secret') || '';
+      if (!safeCompare(providedSecret, cfEmailSecret)) {
+        return NextResponse.json({ error: 'Unauthorized: Invalid email webhook secret' }, { status: 401 });
+      }
     }
 
     // 1. Authenticate the merchant (supports SHA-256 hashed API key)

@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase';
 import { parseTransactionText } from '@/lib/parseSms';
@@ -5,15 +6,29 @@ import { CONFIG } from '@/lib/config';
 import { checkAndProcessSubscription } from '@/lib/adminSettings';
 import { triggerMerchantWebhook } from '@/lib/webhook';
 import { syncOrderVerificationToPaymentLink } from '@/lib/paymentLinks';
+import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
+
+function safeCompare(a, b) {
+  if (!a || !b || typeof a !== 'string' || typeof b !== 'string') return false;
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  return bufA.length === bufB.length && crypto.timingSafeEqual(bufA, bufB);
+}
 
 export async function POST(request) {
   try {
+    const clientIp = getClientIp(request);
+    const rateLimit = checkRateLimit(`webhook_notif_${clientIp}`, 120, 60 * 1000);
+    if (!rateLimit.allowed) {
+      return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
+    }
+
     const body = await request.json();
     const { secret, title, message, text } = body;
 
-    // Validate webhook secret
+    // Validate webhook secret (timing-safe, fail closed when unset)
     const validSecret = process.env.WEBHOOK_SECRET || CONFIG.webhookSecret;
-    if (!secret || secret !== validSecret) {
+    if (!validSecret || !safeCompare(secret, validSecret)) {
       return NextResponse.json({ error: 'Unauthorized: Invalid secret' }, { status: 401 });
     }
 

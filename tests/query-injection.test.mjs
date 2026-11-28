@@ -124,4 +124,20 @@ test('--- PostgREST Filter & ILIKE Wildcard Injection Protection Suite ---', asy
     assert.strictEqual(dashboard.includes('dd45279e-7a2c-413c-9e24-24d88011b680'), false, 'dashboard must not hardcode admin UUID');
     assert.ok(dashboard.includes("dynamic(() => import('@/components/AdminConsole')"), 'AdminConsole must be lazy-loaded');
   });
+
+  await t.test('8. Statement, coupon, cron, and notification endpoints enforce auth & fail-closed checks', () => {
+    const stmtRoute = fs.readFileSync(path.join(ROOT, 'app/api/merchant/statement/email/route.js'), 'utf8');
+    assert.ok(stmtRoute.includes('authenticateMerchant') && stmtRoute.includes('verifyAdminAuth'), 'statement/email must enforce auth');
+
+    const couponRoute = fs.readFileSync(path.join(ROOT, 'app/api/coupons/apply/route.js'), 'utf8');
+    assert.ok(couponRoute.includes('authenticateMerchant'), 'coupons/apply must check auth or verified pending order');
+
+    for (const cronPath of ['app/api/cron/cancel-expired/route.js', 'app/api/cron/expire-links/route.js']) {
+      const cronSrc = fs.readFileSync(path.join(ROOT, cronPath), 'utf8');
+      assert.ok(cronSrc.includes('safeBearerMatch'), `${cronPath} must fail closed when CRON_SECRET is missing`);
+    }
+
+    const notifRoute = fs.readFileSync(path.join(ROOT, 'app/api/webhook/notification/route.js'), 'utf8');
+    assert.ok(notifRoute.includes('timingSafeEqual') && notifRoute.includes('checkRateLimit'), 'webhook/notification must use timingSafeEqual and rate limiting');
+  });
 });
