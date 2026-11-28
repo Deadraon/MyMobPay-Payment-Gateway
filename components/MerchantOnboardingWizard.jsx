@@ -54,6 +54,7 @@ export default function MerchantOnboardingWizard({
 
   // Step 2: Email Routing state
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copiedFilter, setCopiedFilter] = useState(false);
   const [gmailCode, setGmailCode] = useState(profile?.gmail_verification_code || '');
   const [pollingGmail, setPollingGmail] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
@@ -735,6 +736,42 @@ export default function MerchantOnboardingWizard({
                       <p className="text-slate-500 text-[11px] mt-0.5">
                         Click <strong className="text-slate-800">&quot;Add a forwarding address&quot;</strong> and paste your dedicated pipeline address shown above.
                       </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                    <span className="w-5 h-5 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center text-xs font-semibold shrink-0 mt-0.5">
+                      3
+                    </span>
+                    <div className="flex-1 space-y-1.5">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <p className="font-bold text-slate-900 text-xs">Create Bank Alert Filter</p>
+                        <a
+                          href="https://mail.google.com/mail/u/0/#settings/filters"
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 font-bold text-[11px]"
+                        >
+                          <span>Open Gmail Filters</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      </div>
+                      <p className="text-slate-500 text-[11px]">
+                        Click <strong className="text-slate-800">&quot;Create a new filter&quot;</strong>, paste these keywords into <strong className="text-slate-800">&quot;Has the words&quot;</strong>, and set <strong className="text-slate-800">Forward it to</strong> your address above:
+                      </p>
+                      <div className="flex items-center gap-2">
+                        <code className="flex-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 font-mono text-[11px] text-slate-800 select-all truncate">
+                          credited OR received OR UPI OR IMPS OR NEFT
+                        </code>
+                        <button
+                          type="button"
+                          onClick={() => copyToClipboard('credited OR received OR UPI OR IMPS OR NEFT', setCopiedFilter)}
+                          className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold flex items-center gap-1 shrink-0 cursor-pointer transition-colors"
+                        >
+                          {copiedFilter ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                          <span>{copiedFilter ? 'Copied' : 'Copy'}</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
