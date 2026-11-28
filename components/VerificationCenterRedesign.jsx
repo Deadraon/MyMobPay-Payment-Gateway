@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useRef } from 'react';
 import { useModalTransition } from './useModalTransition';
+import { supabase } from '@/lib/supabase';
 import {
   ShieldCheck,
   AlertTriangle,
@@ -423,18 +424,19 @@ export default function VerificationCenterRedesign({
     setActionFeedback(null);
 
     try {
-      const apiKey = profile?.api_key
-        ? (profile.sandbox_mode !== false ? 'test_' : 'live_') + profile.api_key
-        : (profile?.api_key || '');
+      const { data: { session } } = await supabase.auth.getSession();
+      const headers = { 'Content-Type': 'application/json' };
+      if (session?.access_token) {
+        headers['Authorization'] = `Bearer ${session.access_token}`;
+      } else if (profile?.api_key) {
+        headers['x-api-key'] = (profile.sandbox_mode !== false ? 'test_' : 'live_') + profile.api_key;
+      }
 
       const finalUtr = manualUtr.trim() || `MANUAL_${Date.now().toString().slice(-6)}`;
 
       const res = await fetch('/api/merchant/orders/status', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': apiKey
-        },
+        headers,
         body: JSON.stringify({
           orderId: manualVerifyOrder.id,
           action: 'verify',

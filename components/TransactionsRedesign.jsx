@@ -110,16 +110,17 @@ export default function TransactionsRedesign({
     setOrderStatusBusy(true);
     setOrderStatusMsg('');
     try {
-      const apiKey = profile?.api_key
-        ? (profile.sandbox_mode !== false ? 'test_' : 'live_') + profile.api_key
-        : (profile?.api_key || '');
+      const { data: { session } } = await supabase.auth.getSession();
+      const headers = { 'Content-Type': 'application/json' };
+      if (session?.access_token) {
+        headers['Authorization'] = `Bearer ${session.access_token}`;
+      } else if (profile?.api_key) {
+        headers['x-api-key'] = (profile.sandbox_mode !== false ? 'test_' : 'live_') + profile.api_key;
+      }
 
       const res = await fetch('/api/merchant/orders/status', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': apiKey
-        },
+        headers,
         body: JSON.stringify({
           orderId,
           action,
@@ -169,18 +170,19 @@ export default function TransactionsRedesign({
     setRefundSuccessMsg(null);
 
     try {
-      const apiKey = profile?.api_key
-        ? (profile.sandbox_mode !== false ? 'test_' : 'live_') + profile.api_key
-        : (profile?.api_key || '');
+      const { data: { session } } = await supabase.auth.getSession();
+      const headers = { 'Content-Type': 'application/json' };
+      if (session?.access_token) {
+        headers['Authorization'] = `Bearer ${session.access_token}`;
+      } else if (profile?.api_key) {
+        headers['x-api-key'] = (profile.sandbox_mode !== false ? 'test_' : 'live_') + profile.api_key;
+      }
 
       const parsedAmount = parseFloat(refundAmount) || parseFloat(refundOrder.amount) || 0;
 
       const res = await fetch('/api/merchant/orders/status', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': apiKey
-        },
+        headers,
         body: JSON.stringify({
           orderId: refundOrder.id,
           action: 'refund',
