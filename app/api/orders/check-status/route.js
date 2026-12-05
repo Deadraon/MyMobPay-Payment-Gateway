@@ -5,6 +5,7 @@ import { triggerMerchantWebhook } from '@/lib/webhook';
 import { checkAndProcessSubscription } from '@/lib/adminSettings';
 import { syncOrderVerificationToPaymentLink } from '@/lib/paymentLinks';
 import { escapeIlike, isValidUtrFormat } from '@/lib/querySanitize';
+import { verifyOrderWithPaytmBusiness } from '@/lib/verification/paytmBusiness';
 
 export async function POST(request) {
   try {
@@ -78,7 +79,30 @@ export async function POST(request) {
       }
     }
 
-    // 4. In Live Mode: Check recent bank email alerts
+    // 4. In Live Mode: Check Paytm Business MID status first (if configured for this merchant)
+    if (order.merchant_id) {
+      const { data: merchantRow } = await supabaseAdmin
+        .from('merchants')
+        .select('id, upi_id, setup_progress')
+        .eq('id', order.merchant_id)
+        .maybeSingle();
+
+      if (merchantRow) {
+        const paytmResult = await verifyOrderWithPaytmBusiness(order, merchantRow, { force: true });
+        if (paytmResult.verified && paytmResult.order) {
+          return NextResponse.json({
+            success: true,
+            verified: true,
+            status: 'verified',
+            method: 'paytm_mid',
+            message: 'Payment verified via Paytm Business MID!',
+            order: paytmResult.order
+          }, { status: 200 });
+        }
+      }
+    }
+
+    // 5. In Live Mode: Check recent bank email alerts
     const cleanCustomerUtr = order.customer_utr ? String(order.customer_utr).trim() : null;
 
     // Check if any recent email matches customer UTR with matching amount

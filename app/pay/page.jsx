@@ -53,7 +53,11 @@ function buildUpiLink(appId, amount, orderId, merchant, isMandate) {
     : (CONFIG.businessName && CONFIG.businessName !== 'Demo Store' ? CONFIG.businessName : 'MyMobPay');
   const pn    = encodeURIComponent(rawPn);
   const upath = isMandate ? 'mandate' : 'pay';
-  let qs = `pa=${pa}&pn=${pn}&am=${amount}&cu=INR&tn=${orderId}`;
+  const cleanTr = String(orderId || '').trim().replace(/^#+/, '');
+  let qs = `pa=${pa}&pn=${pn}&am=${amount}&cu=INR&tn=${encodeURIComponent(cleanTr || orderId)}`;
+  if (merchant?.paytm_tr_enabled && cleanTr && !isMandate) {
+    qs += `&tr=${encodeURIComponent(cleanTr)}`;
+  }
   if (isMandate) {
     const d = new Date(); d.setDate(d.getDate() + 3);
     const ds = String(d.getDate()).padStart(2,'0') + String(d.getMonth()+1).padStart(2,'0') + d.getFullYear();
@@ -76,7 +80,11 @@ function buildUpiQrValue(amount, orderId, merchant, isMandate) {
     : (CONFIG.businessName && CONFIG.businessName !== 'Demo Store' ? CONFIG.businessName : 'MyMobPay');
   const pn    = encodeURIComponent(rawPn);
   const upath = isMandate ? 'mandate' : 'pay';
-  let qs = `pa=${pa}&pn=${pn}&am=${amount}&cu=INR&tn=${orderId}`;
+  const cleanTr = String(orderId || '').trim().replace(/^#+/, '');
+  let qs = `pa=${pa}&pn=${pn}&am=${amount}&cu=INR&tn=${encodeURIComponent(cleanTr || orderId)}`;
+  if (merchant?.paytm_tr_enabled && cleanTr && !isMandate) {
+    qs += `&tr=${encodeURIComponent(cleanTr)}`;
+  }
   if (isMandate) {
     const d = new Date(); d.setDate(d.getDate() + 3);
     const ds = String(d.getDate()).padStart(2,'0') + String(d.getMonth()+1).padStart(2,'0') + d.getFullYear();
@@ -701,6 +709,8 @@ function PayPageContent() {
         if (res.ok && (data.status === 'active' || data.status === 'processing' || data.success)) {
           let finalOrderId = data.order_id || null;
           let finalAmount = parseFloat(data.amount_in_rupees || (Number(data.amount) / 100).toFixed(2));
+          let startPaytmTrEnabled = null;
+          let startMerchantUpi = null;
 
           try {
             const startRes = await fetch(`/api/pay/${encodeURIComponent(routeToken)}`, {
@@ -724,6 +734,12 @@ function PayPageContent() {
               if (startData.amount_in_rupees) {
                 finalAmount = parseFloat(startData.amount_in_rupees);
               }
+              if (typeof startData.paytm_tr_enabled === 'boolean') {
+                startPaytmTrEnabled = startData.paytm_tr_enabled;
+              }
+              if (startData.merchant_upi) {
+                startMerchantUpi = startData.merchant_upi;
+              }
             }
           } catch (e) {
             console.warn('Session init warning:', e);
@@ -739,10 +755,12 @@ function PayPageContent() {
           if (data.customer_email || data.metadata?.customer_email) setCustEmail(data.customer_email || data.metadata?.customer_email);
           setIsLinkPayment(true);
 
-          if (data.merchant) {
+          if (data.merchant || startMerchantUpi || startPaytmTrEnabled !== null) {
             setMerchant(prev => ({
               ...prev,
-              ...data.merchant,
+              ...(data.merchant || {}),
+              ...(startMerchantUpi ? { upi_id: startMerchantUpi } : {}),
+              ...(startPaytmTrEnabled !== null ? { paytm_tr_enabled: startPaytmTrEnabled } : {}),
               id: data.merchant_id || prev?.id
             }));
           }

@@ -13,6 +13,7 @@ import {
   transitionLinkToProcessing,
   transitionLinkToPaid
 } from '@/lib/paymentLinks';
+import { getPaytmBusinessConfig, getPublicMerchantCheckoutVpa } from '@/lib/verification/paytmBusiness';
 
 /**
  * GET /api/pay/[token]
@@ -52,14 +53,13 @@ export async function GET(request, { params }) {
     // 2. Fetch public-safe merchant profile
     const { data: merchant } = await supabaseAdmin
       .from('merchants')
-      .select('business_name, upi_id, theme_color, enable_bank_transfer, bank_account_name, bank_name, bank_account_number, bank_ifsc')
+      .select('business_name, upi_id, theme_color, enable_bank_transfer, bank_account_name, bank_name, bank_account_number, bank_ifsc, setup_progress')
       .eq('id', link.merchant_id)
       .single();
 
     const safeMerchantName = merchant?.business_name || 'Verified Merchant';
-    const safeUpiId = (merchant?.upi_id && merchant.upi_id !== 'pending@upi' && merchant.upi_id.includes('@'))
-      ? merchant.upi_id
-      : (CONFIG.upiId || '');
+    const paytmCfg = getPaytmBusinessConfig(merchant);
+    const safeUpiId = getPublicMerchantCheckoutVpa(merchant, CONFIG.upiId || '');
 
     // 3. Real-time Server-Side Verification: Check if order in orders table has ALREADY been paid
     // Prevents checkout page from ever flashing or asking for payment when order is already settled.
@@ -179,6 +179,7 @@ export async function GET(request, { params }) {
             merchant: {
               business_name: safeMerchantName,
               upi_id: safeUpiId,
+              paytm_tr_enabled: paytmCfg.enabled,
               theme_color: merchant?.theme_color || '#2563EB',
               bank_account_number: merchant?.bank_account_number ? `...${String(merchant.bank_account_number).slice(-4)}` : null,
               bank_name: merchant?.bank_name || null,
@@ -220,6 +221,7 @@ export async function GET(request, { params }) {
         merchant: {
           business_name: safeMerchantName,
           upi_id: safeUpiId,
+          paytm_tr_enabled: paytmCfg.enabled,
           theme_color: merchant?.theme_color || '#2563EB',
           bank_account_number: merchant?.bank_account_number ? `...${String(merchant.bank_account_number).slice(-4)}` : null,
           bank_name: merchant?.bank_name || null,
@@ -385,13 +387,12 @@ export async function POST(request, { params }) {
     // 6. Fetch merchant VPA
     const { data: merchant } = await supabaseAdmin
       .from('merchants')
-      .select('business_name, upi_id, theme_color')
+      .select('business_name, upi_id, theme_color, setup_progress')
       .eq('id', link.merchant_id)
       .single();
 
-    const safeUpiId = (merchant?.upi_id && merchant.upi_id !== 'pending@upi' && merchant.upi_id.includes('@'))
-      ? merchant.upi_id
-      : (CONFIG.upiId || '');
+    const paytmCfg = getPaytmBusinessConfig(merchant);
+    const safeUpiId = getPublicMerchantCheckoutVpa(merchant, CONFIG.upiId || '');
 
     return NextResponse.json({
       success: true,
@@ -400,6 +401,7 @@ export async function POST(request, { params }) {
       amount_in_rupees: amountInRupees.toFixed(2),
       status: 'processing',
       merchant_upi: safeUpiId,
+      paytm_tr_enabled: paytmCfg.enabled,
       merchant_name: merchant?.business_name || 'MyMobPay Merchant'
     });
 

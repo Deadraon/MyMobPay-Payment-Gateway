@@ -12,6 +12,7 @@ import { findMerchantByApiKey } from '@/lib/merchantAuth';
 import { syncOrderVerificationToPaymentLink } from '@/lib/paymentLinks';
 import { isSubscriptionOrder } from '@/lib/subscriptionOrders';
 import { escapeIlike, sanitizePostgrestValue } from '@/lib/querySanitize';
+import { getPaytmBusinessConfig, getPublicMerchantCheckoutVpa, verifyOrderWithPaytmBusiness } from '@/lib/verification/paytmBusiness';
 
 export async function POST(request) {
   try {
@@ -62,7 +63,7 @@ export async function POST(request) {
     }
 
     // 1. Authenticate the merchant using the API Key (SHA-256 hashed lookup)
-    const merchant = await findMerchantByApiKey(actualKey, 'id, subscription_status, sandbox_mode, subscription_expires_at, phone_verified, upi_id');
+    const merchant = await findMerchantByApiKey(actualKey, 'id, subscription_status, sandbox_mode, subscription_expires_at, phone_verified, upi_id, setup_progress');
 
     if (!merchant) {
       return NextResponse.json({ error: 'Invalid API Key or Merchant not found.' }, { status: 401 });
@@ -89,7 +90,8 @@ export async function POST(request) {
       if (!merchant.phone_verified) {
         return NextResponse.json({ error: 'Live payments require a verified mobile number. Please verify your phone number in Settings.', code: 'PHONE_VERIFICATION_REQUIRED' }, { status: 403 });
       }
-      if (!merchant.upi_id || merchant.upi_id === 'pending@upi') {
+      const effectiveCheckoutVpa = getPublicMerchantCheckoutVpa(merchant, '');
+      if (!effectiveCheckoutVpa) {
         return NextResponse.json({ error: 'Live payments require a configured settlement UPI ID. Please set your UPI ID in Settings.', code: 'UPI_ID_REQUIRED' }, { status: 400 });
       }
     }
@@ -404,18 +406,12 @@ export async function GET(request) {
       });
     }
 
-    // Fetch matching merchant branding settings and UPI ID
-    const { data: merchant } = await supabaseAdmin
+    // Fetch matching merchant branding settings and UPI ID (keep setup_progress/MID server-only)
+    const { data: merchantRow } = await supabaseAdmin
       .from('merchants')
-      .select('business_name, upi_id, theme_color, bank_account_number, bank_ifsc, bank_account_name, bank_name, enable_bank_transfer')
+      .select('id, business_name, upi_id, theme_color, bank_account_number, bank_ifsc, bank_account_name, bank_name, enable_bank_transfer, setup_progress')
       .eq('id', order.merchant_id)
       .single();
-
-    if (merchant) {
-      if (!merchant.upi_id || merchant.upi_id === 'pending@upi' || !merchant.upi_id.includes('@')) {
-        merchant.upi_id = CONFIG.upiId || '';
-      }
-    }
 
     const isSub = isSubscriptionOrder(order);
     if (isSub && order.mode === 'test') {
@@ -424,6 +420,29 @@ export async function GET(request) {
       } catch {}
       order.mode = 'live';
     }
+
+    // If order is still pending in live mode and Paytm Business MID is enabled, perform throttled auto-check
+    const paytmCfg = getPaytmBusinessConfig(merchantRow);
+    if (order.status === 'pending' && order.mode !== 'test' && paytmCfg.enabled && merchantRow) {
+      const paytmRes = await verifyOrderWithPaytmBusiness(order, merchantRow, { force: false });
+      if (paytmRes.verified && paytmRes.order) {
+        order = paytmRes.order;
+      }
+    }
+
+    const merchant = merchantRow
+      ? {
+          business_name: merchantRow.business_name,
+          upi_id: getPublicMerchantCheckoutVpa(merchantRow, CONFIG.upiId || ''),
+          paytm_tr_enabled: paytmCfg.enabled,
+          theme_color: merchantRow.theme_color,
+          bank_account_number: merchantRow.bank_account_number,
+          bank_ifsc: merchantRow.bank_ifsc,
+          bank_account_name: merchantRow.bank_account_name,
+          bank_name: merchantRow.bank_name,
+          enable_bank_transfer: merchantRow.enable_bank_transfer,
+        }
+      : null;
 
     return NextResponse.json({ 
       id: order.id,

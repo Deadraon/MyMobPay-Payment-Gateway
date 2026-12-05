@@ -3821,6 +3821,7 @@ echo "Order Created: " . $data['orderId'];
                     fetchEmailLogs(user.id);
                   }
                 }}
+                onProfileUpdate={setProfile}
                 setActiveTab={setActiveTab}
               />
             )}

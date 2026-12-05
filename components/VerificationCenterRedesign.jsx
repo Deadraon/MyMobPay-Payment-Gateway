@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useModalTransition } from './useModalTransition';
 import { supabase } from '@/lib/supabase';
 import {
@@ -90,6 +90,7 @@ export default function VerificationCenterRedesign({
   orders = [],
   emailLogs = [],
   onRefresh,
+  onProfileUpdate,
   setActiveTab
 }) {
   const [activeSubTab, setActiveSubTab] = useState('utr'); // 'utr' | 'logs'
@@ -132,6 +133,148 @@ export default function VerificationCenterRedesign({
   const isEmailAdded = hasConfirmedGmail || emailLogs.length > 0;
   const forwardingEmail = profile?.api_key ? `${profile.api_key}@mymobpay.tech` : '';
   const filterKeywords = 'credited OR received OR UPI OR IMPS OR NEFT';
+
+  // Paytm Business MID Auto-Verification State
+  const savedPaytm = profile?.setup_progress?.paytm_business || {};
+  const [paytmEnabled, setPaytmEnabled] = useState(Boolean(savedPaytm?.enabled && savedPaytm?.mid));
+  const [paytmMid, setPaytmMid] = useState(savedPaytm?.mid || '');
+  const [paytmUpiId, setPaytmUpiId] = useState(savedPaytm?.upi_id || '');
+  const [savingPaytm, setSavingPaytm] = useState(false);
+  const [testingPaytm, setTestingPaytm] = useState(false);
+  const [paytmFeedback, setPaytmFeedback] = useState(null);
+
+  useEffect(() => {
+    const pb = profile?.setup_progress?.paytm_business;
+    if (pb && typeof pb === 'object') {
+      setPaytmEnabled(Boolean(pb.enabled && pb.mid));
+      if (pb.mid !== undefined) setPaytmMid(pb.mid || '');
+      if (pb.upi_id !== undefined) setPaytmUpiId(pb.upi_id || '');
+    }
+  }, [profile?.setup_progress?.paytm_business]);
+
+  const getMerchantAuthHeaders = async () => {
+    const headers = { 'Content-Type': 'application/json' };
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.access_token) {
+        headers['Authorization'] = `Bearer ${session.access_token}`;
+      } else if (profile?.api_key) {
+        headers['x-api-key'] = (profile.sandbox_mode !== false ? 'test_' : 'live_') + profile.api_key;
+      }
+    } catch {
+      if (profile?.api_key) {
+        headers['x-api-key'] = (profile.sandbox_mode !== false ? 'test_' : 'live_') + profile.api_key;
+      }
+    }
+    return headers;
+  };
+
+  const handleSavePaytmMid = async () => {
+    if (savingPaytm) return;
+    setSavingPaytm(true);
+    setPaytmFeedback(null);
+    try {
+      const headers = await getMerchantAuthHeaders();
+      const res = await fetch('/api/merchant/verification/paytm', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          action: 'save',
+          mid: paytmMid.trim(),
+          upi_id: paytmUpiId.trim()
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to save Paytm MID');
+
+      setPaytmEnabled(true);
+      if (data.config?.upi_id) setPaytmUpiId(data.config.upi_id);
+      if (onProfileUpdate && data.setup_progress) {
+        onProfileUpdate(prev => prev ? { ...prev, setup_progress: data.setup_progress } : prev);
+      }
+      setPaytmFeedback({
+        type: 'success',
+        message: data.message || 'Paytm Business MID auto-verification enabled!'
+      });
+    } catch (err) {
+      setPaytmFeedback({
+        type: 'error',
+        message: err.message || 'Could not save Paytm MID.'
+      });
+    } finally {
+      setSavingPaytm(false);
+    }
+  };
+
+  const handleTestPaytmMid = async () => {
+    if (testingPaytm) return;
+    setTestingPaytm(true);
+    setPaytmFeedback(null);
+    try {
+      const headers = await getMerchantAuthHeaders();
+      const res = await fetch('/api/merchant/verification/paytm', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          action: 'test',
+          mid: paytmMid.trim()
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to test Paytm MID');
+
+      if (data.reachable) {
+        setPaytmFeedback({
+          type: 'success',
+          message: `Paytm endpoint reachable (HTTP ${data.httpStatus || 200}${data.respMsg ? ` — ${data.respMsg}` : ''}). Run a ₹1 checkout test after saving to verify live settlement.`
+        });
+      } else {
+        setPaytmFeedback({
+          type: 'error',
+          message: data.error || data.respMsg || 'Paytm status endpoint did not accept this MID.'
+        });
+      }
+    } catch (err) {
+      setPaytmFeedback({
+        type: 'error',
+        message: err.message || 'Paytm connection test failed.'
+      });
+    } finally {
+      setTestingPaytm(false);
+    }
+  };
+
+  const handleDisablePaytmMid = async () => {
+    if (savingPaytm) return;
+    setSavingPaytm(true);
+    setPaytmFeedback(null);
+    try {
+      const headers = await getMerchantAuthHeaders();
+      const res = await fetch('/api/merchant/verification/paytm', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ action: 'disable' })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to disable Paytm MID');
+
+      setPaytmEnabled(false);
+      if (onProfileUpdate && data.setup_progress) {
+        onProfileUpdate(prev => prev ? { ...prev, setup_progress: data.setup_progress } : prev);
+      }
+      setPaytmFeedback({
+        type: 'info',
+        message: data.message || 'Paytm Business MID verification disabled.'
+      });
+    } catch (err) {
+      setPaytmFeedback({
+        type: 'error',
+        message: err.message || 'Could not disable Paytm MID.'
+      });
+    } finally {
+      setSavingPaytm(false);
+    }
+  };
 
   const handleCopyText = (text, key) => {
     if (!text) return;
@@ -722,6 +865,120 @@ export default function VerificationCenterRedesign({
         </div>
       </div>
 
+      {/* ── Paytm Business MID Auto-Verification Setup ────────────────── */}
+      <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs space-y-4">
+        <div className="flex items-start justify-between gap-3 flex-wrap">
+          <div>
+            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 flex-wrap">
+              <Zap className="w-4 h-4 text-sky-600" />
+              <span>Auto-Verification Option 2: Paytm Business MID</span>
+              {paytmEnabled ? (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                  <span>Active</span>
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                  <span>Optional</span>
+                </span>
+              )}
+            </h3>
+            <p className="text-[11px] text-slate-500 mt-0.5">
+              Connect your Paytm for Business Merchant ID (MID) &amp; Paytm Business UPI ID to auto-verify orders directly via Paytm status lookup (Gmail/SMS remains active as fallback).
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {paytmEnabled && (
+              <button
+                type="button"
+                onClick={handleDisablePaytmMid}
+                disabled={savingPaytm}
+                className="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+              >
+                <XCircle className="w-3 h-3" />
+                <span>Disable</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              Paytm Business Merchant ID (MID)
+            </label>
+            <input
+              type="text"
+              value={paytmMid}
+              onChange={(e) => setPaytmMid(e.target.value)}
+              placeholder="e.g. XyzAbc12345678901234"
+              className="w-full px-3 py-1.5 rounded-lg bg-white border border-slate-200 font-mono text-xs text-slate-800 focus:outline-hidden focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
+            />
+            <p className="text-[10px] text-slate-400">
+              Found in Paytm Business Dashboard → Profile / Account Details.
+            </p>
+          </div>
+
+          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              Paytm Business UPI ID (from same Paytm QR)
+            </label>
+            <input
+              type="text"
+              value={paytmUpiId}
+              onChange={(e) => setPaytmUpiId(e.target.value)}
+              placeholder={profile?.upi_id && profile.upi_id !== 'pending@upi' ? profile.upi_id : 'e.g. paytmqr281005050101...@paytm'}
+              className="w-full px-3 py-1.5 rounded-lg bg-white border border-slate-200 font-mono text-xs text-slate-800 focus:outline-hidden focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
+            />
+            <p className="text-[10px] text-slate-400">
+              Leave blank to use your primary UPI ({profile?.upi_id || 'not set'}). Checkout embeds <code className="font-mono">tr=order_id</code> automatically.
+            </p>
+          </div>
+        </div>
+
+        {paytmFeedback && (
+          <div className={`p-3 rounded-lg border text-xs font-medium flex items-center justify-between gap-2 ${
+            paytmFeedback.type === 'success'
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+              : paytmFeedback.type === 'error'
+              ? 'bg-red-50 border-red-200 text-red-800'
+              : 'bg-blue-50 border-blue-200 text-blue-800'
+          }`}>
+            <span>{paytmFeedback.message}</span>
+            <button type="button" onClick={() => setPaytmFeedback(null)} className="text-slate-400 hover:text-slate-700 cursor-pointer">
+              &times;
+            </button>
+          </div>
+        )}
+
+        <div className="flex items-center justify-between gap-3 flex-wrap pt-1 border-t border-slate-100">
+          <div className="text-[11px] text-slate-500">
+            Uses Paytm&apos;s <code className="font-mono text-[10px] bg-slate-100 px-1 py-0.5 rounded">getTxnStatus</code> with <code className="font-mono text-[10px] bg-slate-100 px-1 py-0.5 rounded">tr=order_id</code> &amp; strict amount/UTR matching. Recommended: run a ₹1 live test after saving.
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleTestPaytmMid}
+              disabled={testingPaytm || !paytmMid.trim()}
+              className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw className={`w-3 h-3 ${testingPaytm ? 'animate-spin' : ''}`} />
+              <span>{testingPaytm ? 'Testing...' : 'Test MID Connection'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleSavePaytmMid}
+              disabled={savingPaytm || !paytmMid.trim()}
+              className="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            >
+              <CheckCircle2 className="w-3 h-3" />
+              <span>{savingPaytm ? 'Saving...' : paytmEnabled ? 'Update Paytm MID' : 'Save & Enable Paytm MID'}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
       {/* ── Sub-navigation Tabs ───────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
         <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl">
@@ -873,9 +1130,11 @@ export default function VerificationCenterRedesign({
                           <td className="px-4 py-3.5">
                             <div className="flex items-center gap-1.5 text-[11px] text-slate-600">
                               <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping" />
-                              <span>Awaiting bank credit SMS/Email</span>
+                              <span>{paytmEnabled ? 'Polling Paytm MID & Bank alerts' : 'Awaiting bank credit SMS/Email'}</span>
                             </div>
-                            <span className="text-[10px] text-slate-400">NPCI Direct VPA</span>
+                            <span className="text-[10px] text-slate-400">
+                              {paytmEnabled ? 'Paytm Business MID + NPCI Direct' : 'NPCI Direct VPA'}
+                            </span>
                           </td>
 
                           {/* Actions */}
