@@ -109,11 +109,12 @@ export async function POST(request) {
             last_test_status: probe.reachable ? 'reachable' : 'error',
           },
         };
-        await supabaseAdmin
-          .from('merchants')
-          .update({ setup_progress: updatedProgress })
-          .eq('id', merchant.id)
-          .catch(() => {});
+        try {
+          await supabaseAdmin
+            .from('merchants')
+            .update({ setup_progress: updatedProgress })
+            .eq('id', merchant.id);
+        } catch {}
       }
 
       return NextResponse.json({
