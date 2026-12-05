@@ -32,9 +32,12 @@ import {
   Sparkles,
   MessageSquare,
   RotateCcw,
-  X
+  X,
+  Upload,
+  QrCode
 } from 'lucide-react';
 import { formatMerchantId } from '@/lib/merchantId';
+import { decodeUpiQrFromImageFile } from '@/lib/verification/upiQrParser';
 
 // ── Time & Formatting Helpers ─────────────────────────────────────
 const IST_TZ = 'Asia/Kolkata';
@@ -142,6 +145,64 @@ export default function VerificationCenterRedesign({
   const [savingPaytm, setSavingPaytm] = useState(false);
   const [testingPaytm, setTestingPaytm] = useState(false);
   const [paytmFeedback, setPaytmFeedback] = useState(null);
+
+  // Two-button Auto-Verification Rail Switcher ('email' | 'paytm')
+  const [autoVerifyRail, setAutoVerifyRail] = useState(() =>
+    Boolean(savedPaytm?.enabled && savedPaytm?.mid) && !isEmailAdded ? 'paytm' : 'email'
+  );
+
+  // QR Upload State for Paytm Business QR
+  const qrFileInputRef = useRef(null);
+  const [decodingQr, setDecodingQr] = useState(false);
+  const [qrPreviewUrl, setQrPreviewUrl] = useState('');
+  const [qrDecodedInfo, setQrDecodedInfo] = useState(null);
+
+  useEffect(() => {
+    return () => {
+      if (qrPreviewUrl) {
+        try { URL.revokeObjectURL(qrPreviewUrl); } catch {}
+      }
+    };
+  }, [qrPreviewUrl]);
+
+  const handleQrImageUpload = async (file) => {
+    if (!file || decodingQr) return;
+    setDecodingQr(true);
+    setPaytmFeedback(null);
+
+    try {
+      const { parsed } = await decodeUpiQrFromImageFile(file);
+      const nextPreview = URL.createObjectURL(file);
+      setQrPreviewUrl((prev) => {
+        if (prev) {
+          try { URL.revokeObjectURL(prev); } catch {}
+        }
+        return nextPreview;
+      });
+      setQrDecodedInfo(parsed);
+      setPaytmUpiId(parsed.upiId);
+      if (parsed.mid && !paytmMid.trim()) {
+        setPaytmMid(parsed.mid);
+      }
+      setPaytmFeedback({
+        type: 'success',
+        message: parsed.mid
+          ? `QR decoded! Extracted UPI ID (${parsed.upiId}) and MID (${parsed.mid}). Click "Save & Enable Paytm MID" to activate.`
+          : `QR decoded! Extracted Paytm UPI ID (${parsed.upiId})${parsed.payeeName ? ` for ${parsed.payeeName}` : ''}. Enter your Paytm Business MID and click "Save & Enable Paytm MID".`
+      });
+    } catch (err) {
+      setQrDecodedInfo(null);
+      setPaytmFeedback({
+        type: 'error',
+        message: err?.message || 'Could not decode QR code from uploaded image.'
+      });
+    } finally {
+      setDecodingQr(false);
+      if (qrFileInputRef.current) {
+        qrFileInputRef.current.value = '';
+      }
+    }
+  };
 
   useEffect(() => {
     const pb = profile?.setup_progress?.paytm_business;
@@ -737,246 +798,369 @@ export default function VerificationCenterRedesign({
         </div>
       )}
 
-      {/* ── Gmail Auto-Verification Setup (Always Visible) ─────────────── */}
+      {/* ── Auto-Verification Rail Switcher (Email vs Paytm MID) ────────── */}
       <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs space-y-4">
-        <div className="flex items-start justify-between gap-3 flex-wrap">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
           <div>
-            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 flex-wrap">
-              <Mail className="w-4 h-4 text-blue-600" />
-              <span>Auto-Verification Setup (Gmail Forwarding)</span>
-              {isEmailAdded && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                  <span>Added</span>
-                </span>
-              )}
+            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <Zap className="w-4 h-4 text-blue-600" />
+              <span>Auto-Verification Methods</span>
             </h3>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              Forward your bank credit alert emails to your dedicated cloud address for instant automatic UTR verification.
+              Choose an auto-verification method to configure. Both can run together for automatic fallback.
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            <a
-              href="https://mail.google.com/mail/u/0/#settings/fwdandpop"
-              target="_blank"
-              rel="noreferrer"
-              className="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-bold inline-flex items-center gap-1 transition-colors"
-            >
-              <span>1. Gmail Forwarding</span>
-              <ExternalLink className="w-3 h-3" />
-            </a>
-            <a
-              href="https://mail.google.com/mail/u/0/#settings/filters"
-              target="_blank"
-              rel="noreferrer"
-              className="px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-bold inline-flex items-center gap-1 transition-colors"
-            >
-              <span>2. Gmail Filters</span>
-              <ExternalLink className="w-3 h-3" />
-            </a>
-          </div>
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-              Your Dedicated Forwarding Address
-            </span>
-            <div className="flex items-center gap-2">
-              <code className="flex-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 font-mono text-[11px] text-slate-800 select-all truncate">
-                {forwardingEmail || 'Loading...'}
-              </code>
-              <button
-                type="button"
-                onClick={() => handleCopyText(forwardingEmail, 'forward_email')}
-                className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer"
-              >
-                {copiedKey === 'forward_email' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                <span>{copiedKey === 'forward_email' ? 'Copied' : 'Copy'}</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-              Filter &quot;Has the words&quot; Keywords
-            </span>
-            <div className="flex items-center gap-2">
-              <code className="flex-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 font-mono text-[11px] text-slate-800 select-all truncate">
-                {filterKeywords}
-              </code>
-              <button
-                type="button"
-                onClick={() => handleCopyText(filterKeywords, 'filter_words')}
-                className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer"
-              >
-                {copiedKey === 'filter_words' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                <span>{copiedKey === 'filter_words' ? 'Copied' : 'Copy'}</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex items-center justify-between gap-3 flex-wrap pt-1 border-t border-slate-100">
-          <div className="text-[11px] text-slate-500">
-            {isEmailAdded && !capturedGmailVal ? (
-              <span className="text-emerald-700 font-medium inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                Forwarding email added. Bank credit alerts will auto-verify incoming payments.
-              </span>
-            ) : (
-              <>After adding the forwarding address in Gmail, click <strong>Check Google Confirmation</strong> to grab the verification link/code.</>
-            )}
-          </div>
-          <div className="flex items-center gap-2">
-            {capturedGmailVal ? (
-              capturedGmailVal.startsWith('http') ? (
-                <a
-                  href={capturedGmailVal}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={handleDismissGmailCode}
-                  className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold inline-flex items-center gap-1"
-                >
-                  <span>Confirm Forwarding in Google</span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => handleCopyText(capturedGmailVal.replace(/^CODE:/, ''), 'gmail_code')}
-                  className="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-mono font-bold inline-flex items-center gap-1.5 cursor-pointer"
-                >
-                  <span>{capturedGmailVal.replace(/^CODE:/, '')}</span>
-                  {copiedKey === 'gmail_code' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                </button>
-              )
-            ) : null}
+          <div className="inline-flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl self-start sm:self-auto">
             <button
               type="button"
-              onClick={handleCheckGmailCode}
-              disabled={checkingGmail}
-              className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              onClick={() => setAutoVerifyRail('email')}
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                autoVerifyRail === 'email'
+                  ? 'bg-white text-slate-900 shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+              }`}
             >
-              <RefreshCw className={`w-3 h-3 ${checkingGmail ? 'animate-spin' : ''}`} />
-              <span>{checkingGmail ? 'Checking...' : 'Check Google Confirmation'}</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* ── Paytm Business MID Auto-Verification Setup ────────────────── */}
-      <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs space-y-4">
-        <div className="flex items-start justify-between gap-3 flex-wrap">
-          <div>
-            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 flex-wrap">
-              <Zap className="w-4 h-4 text-sky-600" />
-              <span>Auto-Verification Option 2: Paytm Business MID</span>
-              {paytmEnabled ? (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                  <span>Active</span>
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
-                  <span>Optional</span>
+              <Mail className="w-3.5 h-3.5 text-blue-600" />
+              <span>Email Forwarding</span>
+              {isEmailAdded && (
+                <span className="px-1.5 py-0.2 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">
+                  Added
                 </span>
               )}
-            </h3>
-            <p className="text-[11px] text-slate-500 mt-0.5">
-              Connect your Paytm for Business Merchant ID (MID) &amp; Paytm Business UPI ID to auto-verify orders directly via Paytm status lookup (Gmail/SMS remains active as fallback).
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {paytmEnabled && (
-              <button
-                type="button"
-                onClick={handleDisablePaytmMid}
-                disabled={savingPaytm}
-                className="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
-              >
-                <XCircle className="w-3 h-3" />
-                <span>Disable</span>
-              </button>
-            )}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
-            <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
-              Paytm Business Merchant ID (MID)
-            </label>
-            <input
-              type="text"
-              value={paytmMid}
-              onChange={(e) => setPaytmMid(e.target.value)}
-              placeholder="e.g. XyzAbc12345678901234"
-              className="w-full px-3 py-1.5 rounded-lg bg-white border border-slate-200 font-mono text-xs text-slate-800 focus:outline-hidden focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
-            />
-            <p className="text-[10px] text-slate-400">
-              Found in Paytm Business Dashboard → Profile / Account Details.
-            </p>
-          </div>
-
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
-            <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
-              Paytm Business UPI ID (from same Paytm QR)
-            </label>
-            <input
-              type="text"
-              value={paytmUpiId}
-              onChange={(e) => setPaytmUpiId(e.target.value)}
-              placeholder={profile?.upi_id && profile.upi_id !== 'pending@upi' ? profile.upi_id : 'e.g. paytmqr281005050101...@paytm'}
-              className="w-full px-3 py-1.5 rounded-lg bg-white border border-slate-200 font-mono text-xs text-slate-800 focus:outline-hidden focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
-            />
-            <p className="text-[10px] text-slate-400">
-              Leave blank to use your primary UPI ({profile?.upi_id || 'not set'}). Checkout embeds <code className="font-mono">tr=order_id</code> automatically.
-            </p>
-          </div>
-        </div>
-
-        {paytmFeedback && (
-          <div className={`p-3 rounded-lg border text-xs font-medium flex items-center justify-between gap-2 ${
-            paytmFeedback.type === 'success'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-              : paytmFeedback.type === 'error'
-              ? 'bg-red-50 border-red-200 text-red-800'
-              : 'bg-blue-50 border-blue-200 text-blue-800'
-          }`}>
-            <span>{paytmFeedback.message}</span>
-            <button type="button" onClick={() => setPaytmFeedback(null)} className="text-slate-400 hover:text-slate-700 cursor-pointer">
-              &times;
             </button>
+
+            <button
+              type="button"
+              onClick={() => setAutoVerifyRail('paytm')}
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                autoVerifyRail === 'paytm'
+                  ? 'bg-white text-slate-900 shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+              }`}
+            >
+              <QrCode className="w-3.5 h-3.5 text-sky-600" />
+              <span>Paytm MID</span>
+              {paytmEnabled && (
+                <span className="px-1.5 py-0.2 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">
+                  Active
+                </span>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* ── Option 1: Gmail Auto-Verification Setup ────────────────── */}
+        {autoVerifyRail === 'email' && (
+          <div className="space-y-4">
+            <div className="flex items-start justify-between gap-3 flex-wrap">
+              <div>
+                <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2 flex-wrap">
+                  <Mail className="w-4 h-4 text-blue-600" />
+                  <span>Auto-Verification Setup (Gmail Forwarding)</span>
+                  {isEmailAdded && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                      <span>Added</span>
+                    </span>
+                  )}
+                </h4>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  Forward your bank credit alert emails to your dedicated cloud address for instant automatic UTR verification.
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <a
+                  href="https://mail.google.com/mail/u/0/#settings/fwdandpop"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-bold inline-flex items-center gap-1 transition-colors"
+                >
+                  <span>1. Gmail Forwarding</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+                <a
+                  href="https://mail.google.com/mail/u/0/#settings/filters"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-bold inline-flex items-center gap-1 transition-colors"
+                >
+                  <span>2. Gmail Filters</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  Your Dedicated Forwarding Address
+                </span>
+                <div className="flex items-center gap-2">
+                  <code className="flex-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 font-mono text-[11px] text-slate-800 select-all truncate">
+                    {forwardingEmail || 'Loading...'}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyText(forwardingEmail, 'forward_email')}
+                    className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                  >
+                    {copiedKey === 'forward_email' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                    <span>{copiedKey === 'forward_email' ? 'Copied' : 'Copy'}</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  Filter &quot;Has the words&quot; Keywords
+                </span>
+                <div className="flex items-center gap-2">
+                  <code className="flex-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 font-mono text-[11px] text-slate-800 select-all truncate">
+                    {filterKeywords}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyText(filterKeywords, 'filter_words')}
+                    className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                  >
+                    {copiedKey === 'filter_words' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                    <span>{copiedKey === 'filter_words' ? 'Copied' : 'Copy'}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 flex-wrap pt-1 border-t border-slate-100">
+              <div className="text-[11px] text-slate-500">
+                {isEmailAdded && !capturedGmailVal ? (
+                  <span className="text-emerald-700 font-medium inline-flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    Forwarding email added. Bank credit alerts will auto-verify incoming payments.
+                  </span>
+                ) : (
+                  <>After adding the forwarding address in Gmail, click <strong>Check Google Confirmation</strong> to grab the verification link/code.</>
+                )}
+              </div>
+              <div className="flex items-center gap-2">
+                {capturedGmailVal ? (
+                  capturedGmailVal.startsWith('http') ? (
+                    <a
+                      href={capturedGmailVal}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={handleDismissGmailCode}
+                      className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold inline-flex items-center gap-1"
+                    >
+                      <span>Confirm Forwarding in Google</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleCopyText(capturedGmailVal.replace(/^CODE:/, ''), 'gmail_code')}
+                      className="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-mono font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <span>{capturedGmailVal.replace(/^CODE:/, '')}</span>
+                      {copiedKey === 'gmail_code' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                    </button>
+                  )
+                ) : null}
+                <button
+                  type="button"
+                  onClick={handleCheckGmailCode}
+                  disabled={checkingGmail}
+                  className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  <RefreshCw className={`w-3 h-3 ${checkingGmail ? 'animate-spin' : ''}`} />
+                  <span>{checkingGmail ? 'Checking...' : 'Check Google Confirmation'}</span>
+                </button>
+              </div>
+            </div>
           </div>
         )}
 
-        <div className="flex items-center justify-between gap-3 flex-wrap pt-1 border-t border-slate-100">
-          <div className="text-[11px] text-slate-500">
-            Uses Paytm&apos;s <code className="font-mono text-[10px] bg-slate-100 px-1 py-0.5 rounded">getTxnStatus</code> with <code className="font-mono text-[10px] bg-slate-100 px-1 py-0.5 rounded">tr=order_id</code> &amp; strict amount/UTR matching. Recommended: run a ₹1 live test after saving.
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleTestPaytmMid}
-              disabled={testingPaytm || !paytmMid.trim()}
-              className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+        {/* ── Option 2: Paytm Business MID + QR Upload Setup ─────────── */}
+        {autoVerifyRail === 'paytm' && (
+          <div className="space-y-4">
+            <div className="flex items-start justify-between gap-3 flex-wrap">
+              <div>
+                <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2 flex-wrap">
+                  <QrCode className="w-4 h-4 text-sky-600" />
+                  <span>Paytm Business MID &amp; QR Auto-Verification</span>
+                  {paytmEnabled ? (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                      <span>Active</span>
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                      <span>Optional</span>
+                    </span>
+                  )}
+                </h4>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  Upload your Paytm Business QR image to auto-extract your Paytm UPI ID, enter your Paytm MID, and auto-verify orders directly via Paytm status lookup.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {paytmEnabled && (
+                  <button
+                    type="button"
+                    onClick={handleDisablePaytmMid}
+                    disabled={savingPaytm}
+                    className="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                  >
+                    <XCircle className="w-3 h-3" />
+                    <span>Disable</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* QR Image Upload Dropzone */}
+            <div
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                const file = e.dataTransfer?.files?.[0];
+                if (file) handleQrImageUpload(file);
+              }}
+              className="p-3.5 rounded-xl bg-sky-50/60 border border-dashed border-sky-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             >
-              <RefreshCw className={`w-3 h-3 ${testingPaytm ? 'animate-spin' : ''}`} />
-              <span>{testingPaytm ? 'Testing...' : 'Test MID Connection'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleSavePaytmMid}
-              disabled={savingPaytm || !paytmMid.trim()}
-              className="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-            >
-              <CheckCircle2 className="w-3 h-3" />
-              <span>{savingPaytm ? 'Saving...' : paytmEnabled ? 'Update Paytm MID' : 'Save & Enable Paytm MID'}</span>
-            </button>
+              <div className="flex items-center gap-3">
+                {qrPreviewUrl ? (
+                  <img
+                    src={qrPreviewUrl}
+                    alt="Uploaded Paytm Business QR"
+                    className="w-12 h-12 rounded-lg object-cover border border-sky-200 bg-white shrink-0"
+                  />
+                ) : (
+                  <div className="w-10 h-10 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+                    <QrCode className="w-5 h-5" />
+                  </div>
+                )}
+                <div>
+                  <p className="text-xs font-bold text-slate-900">
+                    Upload Paytm Business QR Image
+                  </p>
+                  <p className="text-[11px] text-slate-500">
+                    {qrDecodedInfo ? (
+                      <>
+                        Detected VPA: <code className="font-mono text-sky-800 font-semibold">{qrDecodedInfo.upiId}</code>
+                        {qrDecodedInfo.payeeName ? ` (${qrDecodedInfo.payeeName})` : ''}
+                      </>
+                    ) : (
+                      'Drop or upload a Paytm Business QR screenshot/photo to auto-fill your Paytm UPI ID.'
+                    )}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <input
+                  ref={qrFileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) handleQrImageUpload(file);
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => qrFileInputRef.current?.click()}
+                  disabled={decodingQr}
+                  className="px-3 py-1.5 rounded-lg bg-white hover:bg-sky-100 text-sky-800 border border-sky-200 text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  {decodingQr ? (
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Upload className="w-3.5 h-3.5" />
+                  )}
+                  <span>{decodingQr ? 'Scanning QR...' : qrPreviewUrl ? 'Replace QR Image' : 'Upload QR Image'}</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  Paytm Business Merchant ID (MID)
+                </label>
+                <input
+                  type="text"
+                  value={paytmMid}
+                  onChange={(e) => setPaytmMid(e.target.value)}
+                  placeholder="e.g. XyzAbc12345678901234"
+                  className="w-full px-3 py-1.5 rounded-lg bg-white border border-slate-200 font-mono text-xs text-slate-800 focus:outline-hidden focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
+                />
+                <p className="text-[10px] text-slate-400">
+                  Found in Paytm Business Dashboard → Profile / Account Details.
+                </p>
+              </div>
+
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  Paytm Business UPI ID (Auto-filled from QR or manual)
+                </label>
+                <input
+                  type="text"
+                  value={paytmUpiId}
+                  onChange={(e) => setPaytmUpiId(e.target.value)}
+                  placeholder={profile?.upi_id && profile.upi_id !== 'pending@upi' ? profile.upi_id : 'e.g. paytmqr281005050101...@paytm'}
+                  className="w-full px-3 py-1.5 rounded-lg bg-white border border-slate-200 font-mono text-xs text-slate-800 focus:outline-hidden focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
+                />
+                <p className="text-[10px] text-slate-400">
+                  Leave blank to use your primary UPI ({profile?.upi_id || 'not set'}). Checkout embeds <code className="font-mono">tr=order_id</code> automatically.
+                </p>
+              </div>
+            </div>
+
+            {paytmFeedback && (
+              <div className={`p-3 rounded-lg border text-xs font-medium flex items-center justify-between gap-2 ${
+                paytmFeedback.type === 'success'
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                  : paytmFeedback.type === 'error'
+                  ? 'bg-red-50 border-red-200 text-red-800'
+                  : 'bg-blue-50 border-blue-200 text-blue-800'
+              }`}>
+                <span>{paytmFeedback.message}</span>
+                <button type="button" onClick={() => setPaytmFeedback(null)} className="text-slate-400 hover:text-slate-700 cursor-pointer">
+                  &times;
+                </button>
+              </div>
+            )}
+
+            <div className="flex items-center justify-between gap-3 flex-wrap pt-1 border-t border-slate-100">
+              <div className="text-[11px] text-slate-500">
+                Uses Paytm&apos;s <code className="font-mono text-[10px] bg-slate-100 px-1 py-0.5 rounded">getTxnStatus</code> with <code className="font-mono text-[10px] bg-slate-100 px-1 py-0.5 rounded">tr=order_id</code> &amp; strict amount/UTR matching. Recommended: run a ₹1 live test after saving.
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleTestPaytmMid}
+                  disabled={testingPaytm || !paytmMid.trim()}
+                  className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  <RefreshCw className={`w-3 h-3 ${testingPaytm ? 'animate-spin' : ''}`} />
+                  <span>{testingPaytm ? 'Testing...' : 'Test MID Connection'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSavePaytmMid}
+                  disabled={savingPaytm || !paytmMid.trim()}
+                  className="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  <CheckCircle2 className="w-3 h-3" />
+                  <span>{savingPaytm ? 'Saving...' : paytmEnabled ? 'Update Paytm MID' : 'Save & Enable Paytm MID'}</span>
+                </button>
+              </div>
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* ── Sub-navigation Tabs ───────────────────────────────────────── */}

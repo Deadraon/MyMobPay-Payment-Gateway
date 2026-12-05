@@ -10,6 +10,7 @@ import {
   testPaytmMidConnection,
   verifyOrderWithPaytmBusiness,
 } from '../lib/verification/paytmBusiness.js';
+import { parseUpiQrPayload } from '../lib/verification/upiQrParser.js';
 
 function createMockDb({ duplicateOrders = [], updatedOrder = null } = {}) {
   const calls = { updates: [], dupQueries: 0 };
@@ -324,4 +325,27 @@ test('testPaytmMidConnection validates MID and reports endpoint reachability', a
     makeMockFetch({ STATUS: 'TXN_FAILURE', RESPCODE: '331', RESPMSG: 'Invalid MID' })
   );
   assert.equal(badMidProbe.reachable, false);
+});
+
+test('parseUpiQrPayload extracts Paytm Business UPI ID, payee name, and optional MID', () => {
+  const paytmQr = parseUpiQrPayload(
+    'upi://pay?pa=paytmqr281005050101123456@paytm&pn=My%20Store&paytmqr=281005050101123456&mc=5499'
+  );
+  assert.ok(paytmQr);
+  assert.equal(paytmQr.upiId, 'paytmqr281005050101123456@paytm');
+  assert.equal(paytmQr.payeeName, 'My Store');
+  assert.equal(paytmQr.paytmQrCode, '281005050101123456');
+  assert.equal(paytmQr.isPaytmQr, true);
+  assert.equal(paytmQr.mid, '');
+
+  const qrWithMid = parseUpiQrPayload(
+    'upi://pay?pa=store@ptybl&pn=Shop&mid=PAYTMMID12345678'
+  );
+  assert.ok(qrWithMid);
+  assert.equal(qrWithMid.upiId, 'store@ptybl');
+  assert.equal(qrWithMid.mid, 'PAYTMMID12345678');
+  assert.equal(qrWithMid.isPaytmQr, true);
+
+  assert.equal(parseUpiQrPayload('https://example.com/not-a-upi-qr'), null);
+  assert.equal(parseUpiQrPayload('upi://pay?pa=pending@upi'), null);
 });
